@@ -89,6 +89,17 @@ export function diffLexicons(
   return { missing: missing.sort(), changed: changed.sort(), orphan: orphan.sort() };
 }
 
+/**
+ * Like diffLexicons, for external lexicons we vendor from an authority we own.
+ * Published records that are not vendored (not adopted yet) are not drift.
+ */
+export function diffVendoredLexicons(
+  local: Map<string, LexiconRecord>,
+  published: Map<string, unknown>,
+): DriftReport {
+  return { ...diffLexicons(local, published), orphan: [] };
+}
+
 export function driftExitCode(report: DriftReport): number {
   return report.missing.length + report.changed.length + report.orphan.length === 0 ? 0 : 1;
 }

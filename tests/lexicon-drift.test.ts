@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   diffLexicons,
+  diffVendoredLexicons,
   driftExitCode,
   loadLocalLexicons,
   resolvePdsEndpoint,
@@ -80,5 +81,31 @@ describe('resolvePdsEndpoint', () => {
 
   it('throws when the DID document has no PDS service', () => {
     expect(() => resolvePdsEndpoint({ service: [] })).toThrow(/atproto_pds/);
+  });
+});
+
+describe('diffVendoredLexicons', () => {
+  it('ignores published records that are not vendored', async () => {
+    const { local, published } = await publishedFromFixture();
+    published.set('id.example.future', { lexicon: 1, id: 'id.example.future', defs: {} });
+    const report = diffVendoredLexicons(local, published);
+    expect(report).toEqual({ missing: [], changed: [], orphan: [] });
+    expect(driftExitCode(report)).toBe(0);
+  });
+
+  it('still reports a vendored schema that was changed upstream', async () => {
+    const { local, published } = await publishedFromFixture();
+    published.set('id.example.b', { lexicon: 1, id: 'id.example.b', defs: {} });
+    const report = diffVendoredLexicons(local, published);
+    expect(report.changed).toEqual(['id.example.b']);
+    expect(driftExitCode(report)).not.toBe(0);
+  });
+
+  it('still reports a vendored schema that is no longer published', async () => {
+    const { local, published } = await publishedFromFixture();
+    published.delete('id.example.a');
+    const report = diffVendoredLexicons(local, published);
+    expect(report.missing).toEqual(['id.example.a']);
+    expect(driftExitCode(report)).not.toBe(0);
   });
 });

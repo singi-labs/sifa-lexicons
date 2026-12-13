@@ -1,0 +1,53 @@
+{
+  "id": "is.using.profile",
+  "defs": {
+    "main": {
+      "key": "literal:self",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": ["createdAt"],
+        "properties": {
+          "featured": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "at-uri"
+            },
+            "maxLength": 12,
+            "description": "Ordered; DID-form at-uris to the owner's own is.using.item records; consumers ignore entries that do not resolve or point to another repo."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared timestamp when this record was originally created."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared timestamp of the last edit."
+          },
+          "discoverable": {
+            "type": "boolean",
+            "default": true,
+            "description": "False asks search engines and explore surfaces to leave the owner's page out; the page stays reachable by link."
+          },
+          "defaultSlotOrder": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 640,
+              "minLength": 1,
+              "maxGraphemes": 64
+            },
+            "maxLength": 100,
+            "description": "Display order of defaultFor slot names; slots not listed follow."
+          }
+        }
+      },
+      "description": "Record representing the owner's page-level choices."
+    }
+  },
+  "lexicon": 1,
+  "description": "Page-level choices of the owner for their uses page. One record per repo, rkey self."
+}

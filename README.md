@@ -156,6 +156,7 @@ These lexicons reference types from:
 
 - **`community.lexicon.*`** -- Location and calendar types ([lexicon-community](https://github.com/lexicon-community))
 - **`com.atproto.*`** -- Core AT Protocol types (strongRef, selfLabels)
+- **`is.using.*`** -- Vendored copy of the lexicons published by @using.is (Tangled `singi.dev/using-lexicons`, published 2026-12-13): `item`, `defs`, `profile`, `authFull`
 
 ---
 

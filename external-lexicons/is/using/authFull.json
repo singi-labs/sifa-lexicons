@@ -1,0 +1,19 @@
+{
+  "id": "is.using.authFull",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Manage your uses page",
+      "detail": "Add, edit, and remove items on your uses page, choose featured items, order, photos, and search engine visibility.",
+      "permissions": [
+        {
+          "type": "permission",
+          "resource": "repo",
+          "collection": ["is.using.item", "is.using.profile"]
+        }
+      ]
+    }
+  },
+  "lexicon": 1,
+  "description": "OAuth permission set for managing the things you use."
+}

@@ -1,0 +1,239 @@
+{
+  "id": "is.using.item",
+  "defs": {
+    "main": {
+      "key": "tid",
+      "type": "record",
+      "record": {
+        "type": "object",
+        "required": ["name", "status", "createdAt"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "A link for readers: preferably the product page, else the homepage or source repository; for projects on shared hosts (github.com, codeberg.org, tangled.org) the full repository URL. Any locale. Expected to rot, especially for hardware: consumers never treat a dead url as a dropped item. A matching key for software and services only; hardware matches on identifiers, then brand and model. Never a self-hosted instance URL, hostname or IP, and never an affiliate or referral link: those go in an is.using.referral record."
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Top-level area of life the owner uses it in. The same thing can sit in different areas for different people (headphones for travel or for music), so it is set per item, not derived from the catalog; clients may suggest one. Small open set; communities may use their own token values, which consumers show as other.",
+            "knownValues": [
+              "is.using.defs#areaTech",
+              "is.using.defs#areaHome",
+              "is.using.defs#areaClothing",
+              "is.using.defs#areaTravel",
+              "is.using.defs#areaOutdoor",
+              "is.using.defs#areaCreative",
+              "is.using.defs#areaGaming",
+              "is.using.defs#areaMusic",
+              "is.using.defs#areaFitness",
+              "is.using.defs#areaTeaching",
+              "is.using.defs#areaVehicles",
+              "is.using.defs#areaOther"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "What sort of thing it is. Open set. For a bundle, the kind of its main part.",
+            "knownValues": [
+              "is.using.defs#kindSoftware",
+              "is.using.defs#kindHardware",
+              "is.using.defs#kindService"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "description": "Display name, as the writer knows it (e.g. 'Zen Browser', 'Fairphone 6', 'Elgato Key Light, Key Light Air and Prompter'). Product level. For hardware, clients may compose it from brand and model. For a bundle, the name of the bundle as a whole; the parts go in includes. Not the use: that goes in usedAs.",
+            "maxGraphemes": 100
+          },
+          "brand": {
+            "type": "string",
+            "maxLength": 640,
+            "description": "Maker or brand as the writer knows it, mostly for hardware. With model, the matching key for hardware. Consumers normalize spelling against the catalog; maker facts (owner, country) live in the catalog, not here.",
+            "maxGraphemes": 64
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Model or variant within the brand (e.g. brand 'Firewalla', model 'Gold Pro'). Optional; counts aggregate at product level.",
+            "maxGraphemes": 100
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "ref": "is.using.defs#image",
+              "type": "ref"
+            },
+            "maxLength": 6,
+            "description": "Photos of the thing as the owner has it, in display order; the first is the primary image. Alt text is required. Source says who made the image (missing means the vendor); licensed images carry the licence and the credit it requires. Clients strip location and camera metadata before upload."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 6000,
+            "description": "Why this, in the owner's words. Public. Apps may truncate on display.",
+            "maxGraphemes": 600
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Current status. Consumers treat an unknown value as unspecified: shown on the owner's page, never counted as using or dropped.",
+            "knownValues": [
+              "is.using.defs#statusPlanned",
+              "is.using.defs#statusUsing",
+              "is.using.defs#statusTrying",
+              "is.using.defs#statusDropped"
+            ]
+          },
+          "usedAs": {
+            "type": "string",
+            "maxLength": 640,
+            "description": "What the owner uses it as, in their own words, when that differs from what the thing is (e.g. 'webcam' for a compact camera, 'retro games console' for a single-board computer). Free text, not a category.",
+            "maxGraphemes": 64
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "refs": [],
+              "type": "union",
+              "closed": false
+            },
+            "maxLength": 10,
+            "description": "Open slot for community-defined detail objects (weight for travel gear, repairs for buy-it-for-life). Any lexicon can define one; consumers ignore types they do not know and never render them raw. Several apps may each add their own entry."
+          },
+          "endedAt": {
+            "type": "string",
+            "maxLength": 7,
+            "description": "When use ended: a year (YYYY) or a year and month (YYYY-MM). No day. Consumers ignore values in any other form. Meaningful only with status dropped."
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 640,
+            "description": "Free-text category hint in the writer's words (e.g. 'Browser', 'Backpack', 'Boots'). Several items may share one. A display grouping only; app defaults use defaultFor.",
+            "maxGraphemes": 64
+          },
+          "contexts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512,
+              "knownValues": ["is.using.defs#contextProfessional", "is.using.defs#contextPersonal"]
+            },
+            "maxLength": 4,
+            "description": "How the owner uses it: professionally, personally, or both. Set by the owner; never inferred. If absent or empty, consumers use the defaultContexts of the owner's lists that contain the item; if those are absent or disagree, the context is unspecified. A display hint for apps; it does not make anything private."
+          },
+          "downside": {
+            "type": "string",
+            "maxLength": 6000,
+            "description": "An honest cost or rough edge, in the owner's words. Public. Apps may truncate on display.",
+            "maxGraphemes": 600
+          },
+          "includes": {
+            "type": "array",
+            "items": {
+              "ref": "is.using.defs#part",
+              "type": "ref"
+            },
+            "maxLength": 50,
+            "description": "The things in a bundled item, when the item names more than one (a camera and its lenses, a microphone with its interface, a group of small tools). Consumers count and search each part; an item without includes is itself the thing."
+          },
+          "replaces": {
+            "type": "array",
+            "items": {
+              "ref": "is.using.defs#replacement",
+              "type": "ref"
+            },
+            "maxLength": 10,
+            "description": "What this item replaced, or with status planned, what the owner plans to replace with it. Written on the new item only, never as 'replaced by' on the old one; consumers derive the reverse. Survives deletion of the dropped record."
+          },
+          "storyUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "A post or page telling the story behind this choice."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared timestamp when this record was originally created."
+          },
+          "startedAt": {
+            "type": "string",
+            "maxLength": 7,
+            "description": "When use started: a year (YYYY) or a year and month (YYYY-MM). No day. Consumers ignore values in any other form. Self-declared; not proof of duration. Absent while status is planned."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared timestamp of the last edit. Used for ordering; not trusted as proof."
+          },
+          "defaultFor": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 640,
+              "minLength": 1,
+              "maxGraphemes": 64
+            },
+            "maxLength": 20,
+            "description": "The slots this item is the owner's default for, in their own words (the /defaults convention: 'Mail client', 'Calendar', 'Notes', '2FA'). One item can fill several slots, and several items can share a slot. Consumers compare slot names case-insensitively after trimming and show every item that claims a slot. Ignored when status is planned or dropped. When the default is one part of a bundle, set it on that part in includes instead."
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "ref": "is.using.defs#identifier",
+              "type": "ref"
+            },
+            "maxLength": 10,
+            "description": "Open identifiers (Wikidata, package URL, GTIN, MPN, store IDs, atproto), copied from a reviewed catalog entry. The stable identity of the thing when the url rots. Hints, never trusted alone."
+          },
+          "importSource": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Set by an importer the owner ran. Clients remove it when the owner edits the item by hand. A re-import may replace only items that still carry its own value. Open set.",
+            "knownValues": [
+              "is.using.defs#importLinkedin",
+              "is.using.defs#importUsesPage",
+              "is.using.defs#importKitCo",
+              "is.using.defs#importDevRoe",
+              "is.using.defs#importSkillList"
+            ]
+          },
+          "droppedReason": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Why it was dropped. Meaningful only with status dropped. Open set.",
+            "knownValues": [
+              "is.using.defs#droppedReplaced",
+              "is.using.defs#droppedWornOut",
+              "is.using.defs#droppedLost",
+              "is.using.defs#droppedSold",
+              "is.using.defs#droppedOutgrown"
+            ]
+          },
+          "announcedStatus": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Owner opts in to feeds showing this item while its status equals this value. Absent: never announced. When status changes, the announcement ends until the owner sets this again. Removing the field or deleting the record retracts it. Feeds show the item's current state, one entry per item.",
+            "knownValues": [
+              "is.using.defs#statusPlanned",
+              "is.using.defs#statusUsing",
+              "is.using.defs#statusTrying",
+              "is.using.defs#statusDropped"
+            ]
+          },
+          "excludeFromCounts": {
+            "type": "boolean",
+            "description": "Owner asks apps to keep this item out of counts and aggregates, suggestions to other people, feeds, people search and evidence. Display on the owner's own page is unaffected. The reason is never recorded."
+          }
+        }
+      },
+      "description": "Record representing one thing the repository owner uses or used."
+    }
+  },
+  "lexicon": 1,
+  "description": "One thing a person or organization plans to use, uses, is trying, or used and dropped: software, hardware or a service, or a bundle of such things described together. The record stands on its own: name and URL are copied in, so it makes sense without any catalog. Every record is public, whatever its contexts. One record per period of use; a planned item becomes that period's record when use starts. Coming back to a dropped thing is a new record, and the dropped one stays as history. Writers that edit a record must preserve fields they do not know. AT-URIs in this record use the DID form, never a handle."
+}

@@ -1,6 +1,7 @@
 /**
  * Compare the `com.atproto.lexicon.schema` records on the authority PDS with
- * `lexicons/**`. Read-only and unauthenticated. Exits 1 when they diverge, so
+ * `lexicons/**`, and the vendored external sets (scripts/vendored-authorities.ts)
+ * with their own authorities. Read-only and unauthenticated. Exits 1 when they diverge, so
  * a silent no-op publish still turns the scheduled workflow red.
  *
  * Usage:
@@ -9,10 +10,12 @@
  */
 import {
   diffLexicons,
+  diffVendoredLexicons,
   driftExitCode,
   fetchPublishedLexicons,
   loadLocalLexicons,
 } from './lexicon-drift.js';
+import { VENDORED_AUTHORITIES } from './vendored-authorities.js';
 
 // Matches the _lexicon.sifa.id TXT record (see README).
 const DEFAULT_AUTHORITY_DID = 'did:plc:2f2ahswozqy4v5lvu676375y';
@@ -30,7 +33,24 @@ async function main() {
   console.log(`Changed on PDS vs repo: ${report.changed.length}`, report.changed);
   console.log(`Orphan on PDS (not in lexicons/): ${report.orphan.length}`, report.orphan);
 
-  const code = driftExitCode(report);
+  let code = driftExitCode(report);
+
+  for (const { dir, did: vendoredDid } of VENDORED_AUTHORITIES) {
+    const vendored = await loadLocalLexicons(new URL(`../${dir}/`, import.meta.url).pathname);
+    const vendoredPublished = await fetchPublishedLexicons(vendoredDid);
+    const vendoredReport = diffVendoredLexicons(vendored, vendoredPublished);
+    console.log(`\nVendored: ${dir} (authority ${vendoredDid})`);
+    console.log(
+      `Vendored lexicons: ${vendored.size}, published records: ${vendoredPublished.size}`,
+    );
+    console.log(`Missing from PDS: ${vendoredReport.missing.length}`, vendoredReport.missing);
+    console.log(
+      `Changed on PDS vs vendored: ${vendoredReport.changed.length}`,
+      vendoredReport.changed,
+    );
+    code = Math.max(code, driftExitCode(vendoredReport));
+  }
+
   console.log(code === 0 ? 'No drift.' : 'Drift detected.');
   process.exit(code);
 }

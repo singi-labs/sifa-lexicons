@@ -156,7 +156,10 @@ These lexicons reference types from:
 
 - **`community.lexicon.*`** -- Location and calendar types ([lexicon-community](https://github.com/lexicon-community))
 - **`com.atproto.*`** -- Core AT Protocol types (strongRef, selfLabels)
-- **`is.using.*`** -- Vendored copy of the lexicons published by @using.is (Tangled `singi.dev/using-lexicons`, published 2026-12-13): `item`, `defs`, `profile`, `authFull`
+
+The id.sifa lexicons do not reference these, but consumers resolve `tools` at-uris (skill, project, education, involvement) to `is.using.item` records:
+
+- **`is.using.*`** -- Tool usage types (item, defs, profile, authFull) by @using.is; vendored from [singi.dev/using-lexicons](https://tangled.org/singi.dev/using-lexicons) into `external-lexicons/is/using/`, with a scheduled drift check against the published records
 
 ---
 

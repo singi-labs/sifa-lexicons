@@ -19,7 +19,12 @@ ${reason}
 
 Run: ${run_url}
 
-Check the run log. For drift, run \`npm run drift:check\` locally, then re-run the Publish lexicons workflow. Close this issue once the network matches the repo.
+Check the run log. For drift, run \`npm run drift:check\` locally; it names the affected set.
+
+- Drift in \`lexicons/\` (id.sifa): re-run the Publish lexicons workflow.
+- Drift in \`external-lexicons/\`: re-vendor from that authority's published records (is.using: @using.is), or republish there if the vendored copy is the intended one.
+
+Close this issue once the network matches the repo.
 EOF
 
 gh label create "$label" --repo "$GITHUB_REPOSITORY" --color B60205 \

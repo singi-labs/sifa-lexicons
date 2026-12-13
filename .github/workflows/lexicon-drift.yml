@@ -1,7 +1,8 @@
 name: Lexicon drift check
 
-# Compares the com.atproto.lexicon.schema records on the authority PDS with
-# lexicons/**. Read-only public reads, no secrets. Fails when the network is
+# Compares the com.atproto.lexicon.schema records on each authority PDS with
+# lexicons/** (id.sifa) and the vendored external sets (external-lexicons/is/using,
+# see scripts/vendored-authorities.ts). Read-only public reads, no secrets. Fails when the network is
 # behind the repo, so a silent no-op publish still surfaces. On failure it
 # opens or updates the "Lexicon publishing alert" issue.
 
@@ -28,11 +29,11 @@ jobs:
 
       - run: npm ci
 
-      - name: Compare authority PDS with lexicons/
+      - name: Compare authority PDS records with lexicons/ and vendored external-lexicons/
         run: npm run drift:check
 
       - name: Open or update alert issue
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/report-lexicon-alert.sh "The scheduled lexicon drift check failed. The schemas on the authority PDS do not match lexicons/ on main, or the check could not read them."
+        run: scripts/report-lexicon-alert.sh "The scheduled lexicon drift check failed. The schemas on the authority PDS do not match lexicons/ or external-lexicons/is/using on main, or the check could not read them."

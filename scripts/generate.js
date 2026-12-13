@@ -21,7 +21,11 @@ const EXCLUDED_FILES = [
   'authConnection.json', // permission-set lexicon (not supported by lex-cli codegen)
   'authProject.json', // permission-set lexicon (not supported by lex-cli codegen)
   'authOrg.json', // permission-set lexicon (not supported by lex-cli codegen)
-  'authFull.json', // is.using permission-set lexicon (not supported by lex-cli codegen)
+];
+
+// Excluded by path relative to the repo root, so a same-named file elsewhere is not skipped.
+const EXCLUDED_PATHS = [
+  'external-lexicons/is/using/authFull.json', // is.using permission set (not supported by lex-cli codegen)
 ];
 
 function findJsonFiles(dir) {
@@ -30,7 +34,11 @@ function findJsonFiles(dir) {
     const fullPath = join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...findJsonFiles(fullPath));
-    } else if (entry.name.endsWith('.json') && !EXCLUDED_FILES.includes(entry.name)) {
+    } else if (
+      entry.name.endsWith('.json') &&
+      !EXCLUDED_FILES.includes(entry.name) &&
+      !EXCLUDED_PATHS.includes(relative(ROOT, fullPath))
+    ) {
       results.push(fullPath);
     }
   }

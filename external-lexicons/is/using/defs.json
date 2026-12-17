@@ -1,151 +1,13 @@
 {
+  "lexicon": 1,
   "id": "is.using.defs",
+  "description": "Shared definitions for is.using records: tokens for status, context, kind, area, dropped reason, confirmation relation and import source, plus shared object shapes (identifier, part, replacement, image, list entry), and the read-only views returned by the catalog queries (thingView, actorItem, itemThing, catalogChange).",
   "defs": {
-    "part": {
-      "type": "object",
-      "required": ["name"],
-      "properties": {
-        "url": {
-          "type": "string",
-          "format": "uri",
-          "maxLength": 2048,
-          "description": "A link for readers. Same rules as the item url: may rot, never a self-hosted instance, hostname, IP or affiliate link."
-        },
-        "name": {
-          "type": "string",
-          "maxLength": 1000,
-          "minLength": 1,
-          "description": "Name of the part, as the writer knows it.",
-          "maxGraphemes": 100
-        },
-        "brand": {
-          "type": "string",
-          "maxLength": 640,
-          "description": "Maker or brand of the part, mostly for hardware.",
-          "maxGraphemes": 64
-        },
-        "model": {
-          "type": "string",
-          "maxLength": 1000,
-          "description": "Model or variant of the part, mostly for hardware.",
-          "maxGraphemes": 100
-        },
-        "defaultFor": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "maxLength": 640,
-            "minLength": 1,
-            "maxGraphemes": 64
-          },
-          "maxLength": 20,
-          "description": "Slots this part is the owner's default for (see is.using.item#defaultFor), when the default is one part of a bundle rather than the whole item (Ghostty inside 'Ghostty and tmux'). Same rules as the item field."
-        },
-        "identifiers": {
-          "type": "array",
-          "items": {
-            "ref": "is.using.defs#identifier",
-            "type": "ref"
-          },
-          "maxLength": 10
-        }
-      },
-      "description": "One named thing inside a bundled item (a camera body and its lenses, a set of lights, a group of small self-hosted tools). Consumers count and search parts as things the owner uses; the item's own name, reason and downside cover the bundle as a whole."
-    },
-    "image": {
-      "type": "object",
-      "required": ["image", "alt"],
-      "properties": {
-        "alt": {
-          "type": "string",
-          "maxLength": 10000,
-          "description": "Alt text describing the image, in the owner's words.",
-          "maxGraphemes": 1000,
-          "minGraphemes": 1
-        },
-        "image": {
-          "type": "blob",
-          "accept": ["image/jpeg", "image/png", "image/webp"],
-          "maxSize": 5000000,
-          "description": "The image file."
-        },
-        "credit": {
-          "type": "string",
-          "maxLength": 2000,
-          "description": "Credit line the licence requires, for licensed images.",
-          "maxGraphemes": 200
-        },
-        "source": {
-          "type": "string",
-          "maxLength": 512,
-          "description": "Who made the image. Open set. If absent, consumers read it as vendor.",
-          "knownValues": [
-            "is.using.defs#imageSourceOwn",
-            "is.using.defs#imageSourceVendor",
-            "is.using.defs#imageSourceLicensed"
-          ]
-        },
-        "license": {
-          "type": "string",
-          "maxLength": 1000,
-          "description": "Licence the image is used under, for licensed images (e.g. 'CC BY 4.0').",
-          "maxGraphemes": 100
-        }
-      },
-      "description": "One photo of an item. Alt text is required."
-    },
-    "areaHome": {
-      "type": "token",
-      "description": "Home and kitchen."
-    },
-    "areaTech": {
-      "type": "token",
-      "description": "Computers, phones, software, services."
-    },
-    "areaMusic": {
-      "type": "token",
-      "description": "Instruments, audio and music-making gear."
-    },
-    "areaOther": {
-      "type": "token",
-      "description": "Anything else."
-    },
-    "listEntry": {
-      "type": "object",
-      "required": ["item"],
-      "properties": {
-        "item": {
-          "type": "string",
-          "format": "at-uri",
-          "description": "DID-form AT-URI of an is.using.item record in the same repository as the list. Consumers ignore entries that point elsewhere or no longer resolve."
-        },
-        "note": {
-          "type": "string",
-          "maxLength": 3000,
-          "description": "Optional note about this item's place in the list.",
-          "maxGraphemes": 300
-        }
-      },
-      "description": "One item in an is.using.list, in display order."
-    },
-    "areaGaming": {
-      "type": "token",
-      "description": "Games, consoles and gaming gear."
-    },
-    "areaTravel": {
-      "type": "token",
-      "description": "Travel gear and carry."
-    },
     "identifier": {
       "type": "object",
+      "description": "An open identifier for the thing, filled in by the writer's client. A hint for matching, never trusted alone: consumers match on identifiers first, then on the homepage (registrable domain plus path) for software and services, then on brand plus model for hardware, then on names. Clients copy identifiers only from catalog entries a human has reviewed. The catalog, not the item, holds the full and current identity of a thing.",
       "required": ["scheme", "value"],
       "properties": {
-        "value": {
-          "type": "string",
-          "maxLength": 512,
-          "minLength": 1,
-          "description": "The identifier, in the scheme's own syntax."
-        },
         "scheme": {
           "type": "string",
           "maxLength": 32,
@@ -162,98 +24,404 @@
             "appstore",
             "playstore"
           ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "The identifier, in the scheme's own syntax."
         }
-      },
-      "description": "An open identifier for the thing, filled in by the writer's client. A hint for matching, never trusted alone: consumers match on identifiers first, then on the homepage (registrable domain plus path) for software and services, then on brand plus model for hardware, then on names. Clients copy identifiers only from catalog entries a human has reviewed. The catalog, not the item, holds the full and current identity of a thing."
+      }
     },
-    "areaFitness": {
-      "type": "token",
-      "description": "Gym, training and fitness gear."
-    },
-    "areaOutdoor": {
-      "type": "token",
-      "description": "Outdoor activities: hiking, camping, climbing, cycling."
-    },
-    "droppedLost": {
-      "type": "token",
-      "description": "Lost or stolen."
-    },
-    "droppedSold": {
-      "type": "token",
-      "description": "Sold or given away."
-    },
-    "importKitCo": {
-      "type": "token",
-      "description": "Imported from a kit.co CSV export."
-    },
-    "kindService": {
-      "type": "token",
-      "description": "Hosted service or subscription."
+    "part": {
+      "type": "object",
+      "description": "One named thing inside a bundled item (a camera body and its lenses, a set of lights, a group of small self-hosted tools). Consumers count and search parts as things the owner uses; the item's own name, reason and downside cover the bundle as a whole.",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxGraphemes": 100,
+          "maxLength": 1000,
+          "description": "Name of the part, as the writer knows it."
+        },
+        "brand": {
+          "type": "string",
+          "maxGraphemes": 64,
+          "maxLength": 640,
+          "description": "Maker or brand of the part, mostly for hardware."
+        },
+        "model": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000,
+          "description": "Model or variant of the part, mostly for hardware."
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "What sort of thing the part is. Open set, same values as the item's kind.",
+          "knownValues": [
+            "is.using.defs#kindSoftware",
+            "is.using.defs#kindHardware",
+            "is.using.defs#kindService"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "description": "A link for readers. Same rules as the item url: may rot, never a self-hosted instance, hostname, IP or affiliate link."
+        },
+        "identifiers": {
+          "type": "array",
+          "maxLength": 10,
+          "items": {
+            "type": "ref",
+            "ref": "is.using.defs#identifier"
+          }
+        },
+        "defaultFor": {
+          "type": "array",
+          "maxLength": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxGraphemes": 64,
+            "maxLength": 640
+          },
+          "description": "Slots this part is the owner's default for (see is.using.item#defaultFor), when the default is one part of a bundle rather than the whole item (Ghostty inside 'Ghostty and tmux'). Same rules as the item field."
+        },
+        "item": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The writer's own is.using.item record for this part, when one exists. Same repository only, DID-form AT-URI; consumers ignore a reference to another repository or to a record that does not exist, and never follow it."
+        }
+      }
     },
     "replacement": {
       "type": "object",
+      "description": "Something an item replaced. Carries its own name, URL and identifiers, so the switch stays readable after the replaced item's record is deleted. Several items may name the same replaced thing (one thing replaced by several), and one item may list several replaced things (several replaced by one).",
       "required": ["name"],
       "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxGraphemes": 100,
+          "maxLength": 1000,
+          "description": "Name of the replaced thing, as known when written."
+        },
         "url": {
           "type": "string",
           "format": "uri",
           "maxLength": 2048,
           "description": "Public homepage or repository of the replaced thing."
         },
+        "identifiers": {
+          "type": "array",
+          "maxLength": 10,
+          "items": {
+            "type": "ref",
+            "ref": "is.using.defs#identifier"
+          }
+        },
         "item": {
           "type": "string",
           "format": "at-uri",
           "description": "The writer's own is.using.item record for the replaced thing, usually with status dropped, when one exists. Same repository only, DID-form AT-URI. May dangle if that record is deleted; name, url and identifiers still hold."
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "description": "One photo of an item. Alt text is required.",
+      "required": ["image", "alt"],
+      "properties": {
+        "image": {
+          "type": "blob",
+          "accept": ["image/jpeg", "image/png", "image/webp"],
+          "maxSize": 5000000,
+          "description": "The image file."
+        },
+        "alt": {
+          "type": "string",
+          "minGraphemes": 1,
+          "maxGraphemes": 1000,
+          "maxLength": 10000,
+          "description": "Alt text describing the image, in the owner's words."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Who made the image. Open set. If absent, consumers read it as vendor.",
+          "knownValues": [
+            "is.using.defs#imageSourceOwn",
+            "is.using.defs#imageSourceVendor",
+            "is.using.defs#imageSourceLicensed"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000,
+          "description": "Licence the image is used under, for licensed images (e.g. 'CC BY 4.0')."
+        },
+        "credit": {
+          "type": "string",
+          "maxGraphemes": 200,
+          "maxLength": 2000,
+          "description": "Credit line the licence requires, for licensed images."
+        }
+      }
+    },
+    "listEntry": {
+      "type": "object",
+      "description": "One item in an is.using.list, in display order.",
+      "required": ["item"],
+      "properties": {
+        "item": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "DID-form AT-URI of an is.using.item record in the same repository as the list. Consumers ignore entries that point elsewhere or no longer resolve."
+        },
+        "note": {
+          "type": "string",
+          "maxGraphemes": 300,
+          "maxLength": 3000,
+          "description": "Optional note about this item's place in the list."
+        }
+      }
+    },
+    "thingIcon": {
+      "type": "object",
+      "description": "The small icon of a catalog thing, for lists and chips.",
+      "required": ["url", "alt"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "description": "Where the icon image is served from."
+        },
+        "alt": {
+          "type": "string",
+          "maxGraphemes": 200,
+          "maxLength": 2000,
+          "description": "Alt text for the icon."
+        }
+      }
+    },
+    "thingLogo": {
+      "type": "object",
+      "description": "The logo of a catalog thing, with the licence it is shown under.",
+      "required": ["url", "alt"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "description": "Where the logo image is served from."
+        },
+        "alt": {
+          "type": "string",
+          "maxGraphemes": 200,
+          "maxLength": 2000,
+          "description": "Alt text for the logo."
+        },
+        "license": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000,
+          "description": "Licence or usage basis the logo is shown under."
+        },
+        "attribution": {
+          "type": "string",
+          "maxGraphemes": 200,
+          "maxLength": 2000,
+          "description": "Credit line the licence requires."
+        }
+      }
+    },
+    "thingView": {
+      "type": "object",
+      "description": "The catalog's view of one thing, as the catalog holds it now. Read-only: it is never written to a repository and user items do not reference it. Consumers use it for display and for grouping items of the same thing. Optional fields that have no value are omitted from the response, never sent as null.",
+      "required": ["id", "name", "kind", "discoverable"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Stable catalog id of the thing."
         },
         "name": {
           "type": "string",
-          "maxLength": 1000,
           "minLength": 1,
-          "description": "Name of the replaced thing, as known when written.",
-          "maxGraphemes": 100
+          "maxGraphemes": 100,
+          "maxLength": 1000,
+          "description": "Canonical name of the thing."
         },
-        "identifiers": {
-          "type": "array",
-          "items": {
-            "ref": "is.using.defs#identifier",
-            "type": "ref"
-          },
-          "maxLength": 10
+        "kind": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Kind of the thing. Open set.",
+          "knownValues": [
+            "is.using.defs#kindSoftware",
+            "is.using.defs#kindHardware",
+            "is.using.defs#kindService"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048,
+          "description": "Public homepage of the thing."
+        },
+        "domain": {
+          "type": "string",
+          "maxLength": 253,
+          "description": "Registrable domain of the homepage, lower case."
+        },
+        "description": {
+          "type": "string",
+          "maxGraphemes": 500,
+          "maxLength": 5000,
+          "description": "Short neutral description of the thing."
+        },
+        "maker": {
+          "type": "string",
+          "maxGraphemes": 100,
+          "maxLength": 1000,
+          "description": "Maker or brand of the thing."
+        },
+        "icon": {
+          "type": "ref",
+          "ref": "is.using.defs#thingIcon",
+          "description": "Favicon of the thing. Omitted when discoverable is false, so that a missing icon never hints at a hidden thing."
+        },
+        "logo": {
+          "type": "ref",
+          "ref": "is.using.defs#thingLogo",
+          "description": "Logo of the thing. Omitted when discoverable is false, so that a missing logo never hints at a hidden thing."
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Review state of the catalog entry. 'provisional': created from user items, not yet reviewed. 'approved': reviewed by a human. 'merged': folded into another entry, see mergedInto. Omitted whenever discoverable is false, so that no field says why a thing is hidden; the one exception is 'merged', which may appear so that clients can follow mergedInto.",
+          "knownValues": ["provisional", "approved", "merged"]
+        },
+        "mergedInto": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Catalog id of the entry this one was merged into. Present when status is merged."
+        },
+        "discoverable": {
+          "type": "boolean",
+          "description": "Whether the thing may appear in discovery surfaces such as search and 'who else uses this'."
         }
-      },
-      "description": "Something an item replaced. Carries its own name, URL and identifiers, so the switch stays readable after the replaced item's record is deleted. Several items may name the same replaced thing (one thing replaced by several), and one item may list several replaced things (several replaced by one)."
+      }
+    },
+    "actorItem": {
+      "type": "object",
+      "description": "One is.using.item record of an account, as the index holds it, with its catalog match.",
+      "required": ["uri", "cid", "value"],
+      "nullable": ["thing"],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "AT-URI of the item record."
+        },
+        "cid": {
+          "type": "string",
+          "format": "cid",
+          "description": "CID of the indexed version of the record."
+        },
+        "value": {
+          "type": "unknown",
+          "description": "The is.using.item record itself, unchanged, including fields this version of the schema does not know."
+        },
+        "thing": {
+          "type": "ref",
+          "ref": "is.using.defs#thingView",
+          "description": "The catalog match for this item. Absent or null means no catalog match yet."
+        }
+      }
+    },
+    "itemThing": {
+      "type": "object",
+      "description": "The catalog match of one item record, as returned by is.using.getItemThings.",
+      "required": ["uri", "pending"],
+      "nullable": ["thing"],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "AT-URI of the item record, as asked."
+        },
+        "cid": {
+          "type": "string",
+          "format": "cid",
+          "description": "CID of the indexed version of the record. Absent while pending, and when the item is not served (suppressed)."
+        },
+        "thing": {
+          "type": "ref",
+          "ref": "is.using.defs#thingView",
+          "description": "The catalog match for this item. Absent or null means no catalog match yet. Follows the thingView rules for hidden things."
+        },
+        "pending": {
+          "type": "boolean",
+          "description": "True when the item is not indexed yet, so no match can exist."
+        }
+      }
+    },
+    "catalogChange": {
+      "type": "object",
+      "description": "One entry of the catalog change log, as returned by is.using.getCatalogChanges.",
+      "required": ["id", "event", "at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Catalog id of the thing that changed."
+        },
+        "event": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "What changed. Open set. 'updated': icon, url, description or maker changed.",
+          "knownValues": [
+            "approved",
+            "renamed",
+            "merged",
+            "unmerged",
+            "split",
+            "logo",
+            "discoverable",
+            "removed",
+            "updated"
+          ]
+        },
+        "mergedInto": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Catalog id of the entry this one was merged into. Present when event is merged."
+        },
+        "at": {
+          "type": "string",
+          "format": "datetime",
+          "description": "When the change was made."
+        }
+      }
+    },
+    "statusPlanned": {
+      "type": "token",
+      "description": "Not in use yet: the owner plans to use it or switch to it ('next on my list'). Never counted as using, trying or dropped. When use starts, the same record moves to trying or using and gets a startedAt."
     },
     "statusUsing": {
       "type": "token",
       "description": "In regular use."
-    },
-    "areaClothing": {
-      "type": "token",
-      "description": "Clothing and footwear."
-    },
-    "areaCreative": {
-      "type": "token",
-      "description": "Photo, video, art and craft."
-    },
-    "areaTeaching": {
-      "type": "token",
-      "description": "Teaching and classroom tools."
-    },
-    "areaVehicles": {
-      "type": "token",
-      "description": "Cars, bikes and other vehicles, and their gear."
-    },
-    "importDevRoe": {
-      "type": "token",
-      "description": "Imported from dev.roe.usesItem records in the owner's repository."
-    },
-    "kindHardware": {
-      "type": "token",
-      "description": "A physical thing, powered or not: devices, furniture, tools, clothing, gear."
-    },
-    "kindSoftware": {
-      "type": "token",
-      "description": "Installed or web software."
     },
     "statusTrying": {
       "type": "token",
@@ -263,17 +431,109 @@
       "type": "token",
       "description": "No longer used. The record stays as history. With no endedAt and no droppedReason, apps may label it 'used before'."
     },
-    "statusPlanned": {
+    "contextProfessional": {
       "type": "token",
-      "description": "Not in use yet: the owner plans to use it or switch to it ('next on my list'). Never counted as using, trying or dropped. When use starts, the same record moves to trying or using and gets a startedAt."
+      "description": "Used for work. Set by the person; never inferred from the kind of thing."
+    },
+    "contextPersonal": {
+      "type": "token",
+      "description": "Used privately or as a hobby."
+    },
+    "kindSoftware": {
+      "type": "token",
+      "description": "Installed or web software."
+    },
+    "kindHardware": {
+      "type": "token",
+      "description": "A physical thing, powered or not: devices, furniture, tools, clothing, gear."
+    },
+    "kindService": {
+      "type": "token",
+      "description": "Hosted service or subscription."
+    },
+    "areaTech": {
+      "type": "token",
+      "description": "Computers, phones, software, services."
+    },
+    "areaHome": {
+      "type": "token",
+      "description": "Home and kitchen."
+    },
+    "areaClothing": {
+      "type": "token",
+      "description": "Clothing and footwear."
+    },
+    "areaTravel": {
+      "type": "token",
+      "description": "Travel gear and carry."
+    },
+    "areaOutdoor": {
+      "type": "token",
+      "description": "Outdoor activities: hiking, camping, climbing, cycling."
+    },
+    "areaCreative": {
+      "type": "token",
+      "description": "Photo, video, art and craft."
+    },
+    "areaGaming": {
+      "type": "token",
+      "description": "Games, consoles and gaming gear."
+    },
+    "areaMusic": {
+      "type": "token",
+      "description": "Instruments, audio and music-making gear."
+    },
+    "areaFitness": {
+      "type": "token",
+      "description": "Gym, training and fitness gear."
+    },
+    "areaTeaching": {
+      "type": "token",
+      "description": "Teaching and classroom tools."
+    },
+    "areaVehicles": {
+      "type": "token",
+      "description": "Cars, bikes and other vehicles, and their gear."
+    },
+    "areaOther": {
+      "type": "token",
+      "description": "Anything else."
+    },
+    "droppedReplaced": {
+      "type": "token",
+      "description": "Replaced by something else."
     },
     "droppedWornOut": {
       "type": "token",
       "description": "Wore out or broke."
     },
+    "droppedLost": {
+      "type": "token",
+      "description": "Lost or stolen."
+    },
+    "droppedSold": {
+      "type": "token",
+      "description": "Sold or given away."
+    },
+    "droppedOutgrown": {
+      "type": "token",
+      "description": "No longer needed."
+    },
     "imageSourceOwn": {
       "type": "token",
       "description": "The owner made the image."
+    },
+    "imageSourceVendor": {
+      "type": "token",
+      "description": "The image comes from the maker or seller of the thing, such as a product photo."
+    },
+    "imageSourceLicensed": {
+      "type": "token",
+      "description": "The image is used under a licence that may require credit."
+    },
+    "relationEndorsement": {
+      "type": "token",
+      "description": "The confirmed record is an is.using.endorsement of one of the confirming person's items."
     },
     "importLinkedin": {
       "type": "token",
@@ -283,39 +543,17 @@
       "type": "token",
       "description": "Imported from a personal /uses page the owner pointed at."
     },
-    "contextPersonal": {
+    "importKitCo": {
       "type": "token",
-      "description": "Used privately or as a hobby."
+      "description": "Imported from a kit.co CSV export."
     },
-    "droppedOutgrown": {
+    "importDevRoe": {
       "type": "token",
-      "description": "No longer needed."
-    },
-    "droppedReplaced": {
-      "type": "token",
-      "description": "Replaced by something else."
+      "description": "Imported from dev.roe.usesItem records in the owner's repository."
     },
     "importSkillList": {
       "type": "token",
       "description": "Created by moving an entry from the owner's skills list in another app."
-    },
-    "imageSourceVendor": {
-      "type": "token",
-      "description": "The image comes from the maker or seller of the thing, such as a product photo."
-    },
-    "contextProfessional": {
-      "type": "token",
-      "description": "Used for work. Set by the person; never inferred from the kind of thing."
-    },
-    "imageSourceLicensed": {
-      "type": "token",
-      "description": "The image is used under a licence that may require credit."
-    },
-    "relationEndorsement": {
-      "type": "token",
-      "description": "The confirmed record is an is.using.endorsement of one of the confirming person's items."
     }
-  },
-  "lexicon": 1,
-  "description": "Shared definitions for is.using records: tokens for status, context, kind, area, dropped reason, confirmation relation and import source, plus shared object shapes (identifier, part, replacement, list entry)."
+  }
 }

@@ -100,7 +100,7 @@ with an `id.sifa.confirmation` record in their own repository.
 
 | NSID                        | Purpose                                              |
 | --------------------------- | ---------------------------------------------------- |
-| `id.sifa.authProfile`       | Profile editing and follows                          |
+| `id.sifa.authProfile`       | Profile editing (every `id.sifa.profile.*` record)   |
 | `id.sifa.authProfileAccess` | Profile access (legacy permission set)               |
 | `id.sifa.authMeet`          | Meeting attestation                                  |
 | `id.sifa.authConnection`    | **Deprecated, not implemented.** See the note below. |

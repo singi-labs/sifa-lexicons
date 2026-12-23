@@ -2093,6 +2093,35 @@ describe('employment verification lexicons (sifa-workspace#620)', () => {
     });
   });
 
+  describe('id.sifa.authProfile permission set', () => {
+    interface PermissionSetDoc {
+      defs: {
+        main: {
+          type: string;
+          permissions: Array<{ type: string; resource: string; collection: string[] }>;
+        };
+      };
+    }
+    const authProfile = JSON.parse(
+      readFileSync(join(LEXICONS_DIR, 'authProfile.json'), 'utf-8'),
+    ) as PermissionSetDoc;
+    const granted = authProfile.defs.main.permissions.flatMap((p) => p.collection);
+
+    it('grants every profile record collection', () => {
+      const profileCollections = readdirSync(join(LEXICONS_DIR, 'profile'))
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => `id.sifa.profile.${f.replace(/\.json$/, '')}`);
+      expect(profileCollections).toHaveLength(17);
+      expect([...granted].sort()).toEqual([...profileCollections].sort());
+    });
+
+    it('grants nothing outside id.sifa.profile', () => {
+      expect(authProfile.defs.main.type).toBe('permission-set');
+      expect(authProfile.defs.main.permissions.every((p) => p.resource === 'repo')).toBe(true);
+      expect(granted.filter((c) => !c.startsWith('id.sifa.profile.'))).toEqual([]);
+    });
+  });
+
   describe('getProfileView positionView verification', () => {
     interface ViewDoc {
       defs: Record<

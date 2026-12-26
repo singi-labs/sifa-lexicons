@@ -1,12 +1,12 @@
 {
   "lexicon": 1,
   "id": "id.sifa.authProfile",
-  "description": "OAuth permission set for editing professional profiles and following other users.",
+  "description": "OAuth permission set for editing professional profiles. Covers every id.sifa.profile.* collection and nothing else.",
   "defs": {
     "main": {
       "type": "permission-set",
       "title": "Profile editing",
-      "detail": "Create and update your professional profile, skills, experience, and follow others.",
+      "detail": "Create and update your professional profile: experience, education, skills, projects, and the other profile sections.",
       "permissions": [
         {
           "type": "permission",
@@ -19,17 +19,17 @@
             "id.sifa.profile.certification",
             "id.sifa.profile.project",
             "id.sifa.profile.volunteering",
+            "id.sifa.profile.involvement",
+            "id.sifa.profile.investment",
             "id.sifa.profile.publication",
+            "id.sifa.profile.presentation",
+            "id.sifa.profile.presentationDelivery",
             "id.sifa.profile.course",
             "id.sifa.profile.honor",
             "id.sifa.profile.language",
-            "id.sifa.profile.externalAccount"
+            "id.sifa.profile.externalAccount",
+            "id.sifa.profile.location"
           ]
-        },
-        {
-          "type": "permission",
-          "resource": "repo",
-          "collection": ["id.sifa.graph.follow"]
         }
       ]
     }

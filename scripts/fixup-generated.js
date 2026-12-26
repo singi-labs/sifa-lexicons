@@ -18,6 +18,7 @@ const EXCLUDED_LEXICONS = [
   { file: 'id/sifa/authConnection.json', dictKey: 'IdSifaAuthConnection' },
   { file: 'id/sifa/authProject.json', dictKey: 'IdSifaAuthProject' },
   { file: 'id/sifa/authOrg.json', dictKey: 'IdSifaAuthOrg' },
+  { file: 'id/sifa/authFollow.json', dictKey: 'IdSifaAuthFollow' },
 ];
 
 async function getTypeFiles(dir) {

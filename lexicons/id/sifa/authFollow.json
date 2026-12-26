@@ -1,0 +1,19 @@
+{
+  "lexicon": 1,
+  "id": "id.sifa.authFollow",
+  "description": "OAuth permission set for following other people on Sifa. Covers id.sifa.graph.follow and nothing else.",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Follows",
+      "detail": "Follow and unfollow people.",
+      "permissions": [
+        {
+          "type": "permission",
+          "resource": "repo",
+          "collection": ["id.sifa.graph.follow"]
+        }
+      ]
+    }
+  }
+}

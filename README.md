@@ -101,15 +101,17 @@ with an `id.sifa.confirmation` record in their own repository.
 | NSID                        | Purpose                                              |
 | --------------------------- | ---------------------------------------------------- |
 | `id.sifa.authProfile`       | Profile editing (every `id.sifa.profile.*` record)   |
+| `id.sifa.authFollow`        | Following people                                     |
 | `id.sifa.authProfileAccess` | Profile access (legacy permission set)               |
 | `id.sifa.authMeet`          | Meeting attestation                                  |
 | `id.sifa.authConnection`    | **Deprecated, not implemented.** See the note below. |
 | `id.sifa.authProject`       | Project creation and team management                 |
 | `id.sifa.authOrg`           | Organization profile and employment attestations     |
 
-> **Only `id.sifa.authProfile` and `id.sifa.authMeet` are recognised by the
-> Sifa AppView.** The others are published but unregistered: a PDS granting
-> them via `include:` confers nothing today.
+> **Only `id.sifa.authProfile`, `id.sifa.authFollow`, `id.sifa.authMeet` and
+> `id.sifa.authOrg` are recognised by the Sifa AppView.** The others are
+> published but unregistered: a PDS granting them via `include:` confers
+> nothing today.
 >
 > **`id.sifa.authConnection` is deprecated.** It grants write access to
 > `id.sifa.graph.connection`, which is itself deprecated and unimplemented, so

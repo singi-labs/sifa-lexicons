@@ -5,7 +5,7 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "Record representing a single language proficiency.",
+      "description": "Record representing a single language proficiency. To update, read the current record, change only the fields you mean to change, and write the whole record back. Keep fields you do not recognize: other apps may have set them.",
       "key": "tid",
       "record": {
         "type": "object",
@@ -32,7 +32,7 @@
           "createdAt": {
             "type": "string",
             "format": "datetime",
-            "description": "Client-declared timestamp when this record was originally created."
+            "description": "Client-declared timestamp when this record was originally created. Set it once when you create the record and keep it unchanged on every update. Do not use a future time: readers order entries and pick the primary entry by this value."
           }
         }
       },

@@ -21,6 +21,7 @@ const EXCLUDED_FILES = [
   'authConnection.json', // permission-set lexicon (not supported by lex-cli codegen)
   'authProject.json', // permission-set lexicon (not supported by lex-cli codegen)
   'authOrg.json', // permission-set lexicon (not supported by lex-cli codegen)
+  'authFollow.json', // permission-set lexicon (not supported by lex-cli codegen)
 ];
 
 // Excluded by path relative to the repo root, so a same-named file elsewhere is not skipped.

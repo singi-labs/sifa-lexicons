@@ -2122,6 +2122,91 @@ describe('employment verification lexicons (sifa-workspace#620)', () => {
     });
   });
 
+  describe('id.sifa.authFollow permission set', () => {
+    it('grants follows and nothing else', () => {
+      const authFollow = JSON.parse(
+        readFileSync(join(LEXICONS_DIR, 'authFollow.json'), 'utf-8'),
+      ) as { defs: { main: { type: string; permissions: unknown[] } } };
+      expect(authFollow.defs.main.type).toBe('permission-set');
+      expect(authFollow.defs.main.permissions).toEqual([
+        { type: 'permission', resource: 'repo', collection: ['id.sifa.graph.follow'] },
+      ]);
+    });
+  });
+
+  describe('profile write semantics for third-party writers', () => {
+    interface ProfileRecordDoc {
+      description: string;
+      defs: {
+        main: {
+          description: string;
+          record: { properties: Record<string, { description?: string }> };
+        };
+      };
+    }
+    const profileDocs = readdirSync(join(LEXICONS_DIR, 'profile'))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => ({
+        file: f,
+        doc: JSON.parse(
+          readFileSync(join(LEXICONS_DIR, 'profile', f), 'utf-8'),
+        ) as ProfileRecordDoc,
+      }));
+
+    it('every profile record tells writers to update by read and merge', () => {
+      for (const { file, doc } of profileDocs) {
+        expect(doc.defs.main.description, file).toMatch(/read the current record/);
+        expect(doc.defs.main.description, file).toMatch(/do not recognize/);
+      }
+    });
+
+    it('every createdAt says to keep it on update and not to use a future time', () => {
+      for (const { file, doc } of profileDocs) {
+        const createdAt = doc.defs.main.record.properties.createdAt?.description ?? '';
+        expect(createdAt, file).toMatch(/keep it unchanged on every update/);
+        expect(createdAt, file).toMatch(/future time/);
+      }
+    });
+
+    it('every isPrimary states the one-primary rule and the tie-break', () => {
+      const withPrimary = profileDocs.filter((d) => d.doc.defs.main.record.properties.isPrimary);
+      expect(withPrimary.map((d) => d.file).sort()).toEqual([
+        'education.json',
+        'externalAccount.json',
+        'involvement.json',
+        'location.json',
+        'position.json',
+        'presentation.json',
+        'project.json',
+        'publication.json',
+      ]);
+      for (const { file, doc } of withPrimary) {
+        const isPrimary = doc.defs.main.record.properties.isPrimary?.description ?? '';
+        expect(isPrimary, file).toMatch(/At most one record/);
+        expect(isPrimary, file).toMatch(/latest createdAt/);
+      }
+    });
+
+    it('location caps the number of records at 5', () => {
+      const location = profileDocs.find((d) => d.file === 'location.json')?.doc;
+      expect(location?.defs.main.description).toMatch(/at most 5 location records/);
+    });
+
+    it('records that name an organization say how to identify it', () => {
+      for (const file of [
+        'position.json',
+        'education.json',
+        'volunteering.json',
+        'involvement.json',
+        'investment.json',
+      ]) {
+        const doc = profileDocs.find((d) => d.file === file)?.doc;
+        expect(doc?.defs.main.description, file).toMatch(/entityRef/);
+        expect(doc?.defs.main.description, file).toMatch(/agentRef/);
+      }
+    });
+  });
+
   describe('getProfileView positionView verification', () => {
     interface ViewDoc {
       defs: Record<

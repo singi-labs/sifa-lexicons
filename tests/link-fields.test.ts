@@ -101,6 +101,7 @@ describe.each([
   'id.sifa.profile.project',
   'id.sifa.profile.education',
   'id.sifa.profile.involvement',
+  'id.sifa.profile.position',
   'id.sifa.profile.skill',
 ])('%s tools field', (nsid) => {
   const { properties: props = {}, required = [] } = recordOf(nsid);
@@ -129,66 +130,56 @@ describe.each([
   });
 });
 
-// Tools reach positions only through skills, so employer-specific tooling is
-// never attached to a job directly.
-describe('id.sifa.profile.position has no tools field', () => {
-  it('tools is not defined', () => {
-    const props = records['id.sifa.profile.position']!.defs.main!.record!.properties ?? {};
-    expect(props.tools).toBeUndefined();
-  });
-});
+describe.each(Object.keys(RECORD_FILES).filter((n) => n !== 'id.sifa.profile.honor'))(
+  '%s fixtures',
+  (nsid) => {
+    const dir = join(FIXTURES_DIR, nsid.split('.').pop()!);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    const load = (f: string): Record<string, unknown> =>
+      JSON.parse(readFileSync(join(dir, f), 'utf-8')) as Record<string, unknown>;
 
-describe.each(
-  Object.keys(RECORD_FILES).filter(
-    (n) => n !== 'id.sifa.profile.position' && n !== 'id.sifa.profile.honor',
-  ),
-)('%s fixtures', (nsid) => {
-  const dir = join(FIXTURES_DIR, nsid.split('.').pop()!);
-  const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
-  const load = (f: string): Record<string, unknown> =>
-    JSON.parse(readFileSync(join(dir, f), 'utf-8')) as Record<string, unknown>;
-
-  it('has valid and invalid fixtures', () => {
-    expect(files.some((f) => f.startsWith('valid-'))).toBe(true);
-    expect(files.some((f) => f.startsWith('invalid-'))).toBe(true);
-  });
-
-  it.each(files.filter((f) => f.startsWith('valid-')))('%s validates', (f) => {
-    expect(() => lex.assertValidRecord(nsid, load(f))).not.toThrow();
-  });
-
-  it.each(files.filter((f) => f.startsWith('invalid-')))('%s is rejected', (f) => {
-    expect(() => lex.assertValidRecord(nsid, load(f))).toThrow();
-  });
-
-  const base = load(files.find((f) => f.startsWith('valid-'))!);
-  const refs = (n: number, collection: string) =>
-    Array.from({ length: n }, (_, i) => ({
-      uri: `at://did:plc:abc123/${collection}/3kabc${String(i).padStart(6, '0')}`,
-    }));
-
-  it('accepts 50 tools and rejects 51', () => {
-    const tools = (n: number) => ({ ...base, tools: refs(n, 'com.example.tool') });
-    expect(() => lex.assertValidRecord(nsid, tools(50))).not.toThrow();
-    expect(() => lex.assertValidRecord(nsid, tools(51))).toThrow();
-  });
-
-  if (recordOf(nsid).properties?.skills) {
-    it('accepts 50 skills and rejects 51', () => {
-      const skills = (n: number) => ({ ...base, skills: refs(n, 'id.sifa.profile.skill') });
-      expect(() => lex.assertValidRecord(nsid, skills(50))).not.toThrow();
-      expect(() => lex.assertValidRecord(nsid, skills(51))).toThrow();
+    it('has valid and invalid fixtures', () => {
+      expect(files.some((f) => f.startsWith('valid-'))).toBe(true);
+      expect(files.some((f) => f.startsWith('invalid-'))).toBe(true);
     });
-  }
 
-  it('still validates without the link fields (backward compatible)', () => {
-    const legacy: Record<string, unknown> = { ...base };
-    delete legacy.tools;
-    delete legacy.skills;
-    delete legacy.contexts;
-    expect(() => lex.assertValidRecord(nsid, legacy)).not.toThrow();
-  });
-});
+    it.each(files.filter((f) => f.startsWith('valid-')))('%s validates', (f) => {
+      expect(() => lex.assertValidRecord(nsid, load(f))).not.toThrow();
+    });
+
+    it.each(files.filter((f) => f.startsWith('invalid-')))('%s is rejected', (f) => {
+      expect(() => lex.assertValidRecord(nsid, load(f))).toThrow();
+    });
+
+    const base = load(files.find((f) => f.startsWith('valid-'))!);
+    const refs = (n: number, collection: string) =>
+      Array.from({ length: n }, (_, i) => ({
+        uri: `at://did:plc:abc123/${collection}/3kabc${String(i).padStart(6, '0')}`,
+      }));
+
+    it('accepts 50 tools and rejects 51', () => {
+      const tools = (n: number) => ({ ...base, tools: refs(n, 'com.example.tool') });
+      expect(() => lex.assertValidRecord(nsid, tools(50))).not.toThrow();
+      expect(() => lex.assertValidRecord(nsid, tools(51))).toThrow();
+    });
+
+    if (recordOf(nsid).properties?.skills) {
+      it('accepts 50 skills and rejects 51', () => {
+        const skills = (n: number) => ({ ...base, skills: refs(n, 'id.sifa.profile.skill') });
+        expect(() => lex.assertValidRecord(nsid, skills(50))).not.toThrow();
+        expect(() => lex.assertValidRecord(nsid, skills(51))).toThrow();
+      });
+    }
+
+    it('still validates without the link fields (backward compatible)', () => {
+      const legacy: Record<string, unknown> = { ...base };
+      delete legacy.tools;
+      delete legacy.skills;
+      delete legacy.contexts;
+      expect(() => lex.assertValidRecord(nsid, legacy)).not.toThrow();
+    });
+  },
+);
 
 describe('defs context tokens', () => {
   it.each(['contextProfessional', 'contextPersonal'])('%s is a described token', (name) => {

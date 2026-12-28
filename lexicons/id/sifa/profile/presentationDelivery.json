@@ -102,6 +102,19 @@
             },
             "description": "Links specific to this delivery, such as the recording of this occasion."
           },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "union",
+              "refs": [
+                "id.sifa.defs#mediaImage",
+                "id.sifa.defs#mediaVideo",
+                "id.sifa.defs#mediaDocument"
+              ]
+            },
+            "description": "Media from this occasion, stored as blobs in the record owner's repository, in display order: typically the recording as an id.sifa.defs#mediaVideo, plus photos. Slides for the content belong on the id.sifa.profile.presentation. The union is open: consumers ignore items whose $type they do not recognize, and an app that updates this record reads it first and carries over media it did not write or does not recognize. No count cap in the lexicon; apps set their own upload and display limits.",
+            "x-skos:closeMatch": ["schema:associatedMedia"]
+          },
           "eventRef": {
             "type": "ref",
             "ref": "id.sifa.defs#externalRecordRef",

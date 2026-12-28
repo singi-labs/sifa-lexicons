@@ -1012,7 +1012,7 @@
 
     "artifactLink": {
       "type": "object",
-      "description": "A public artifact proving a piece of work. Reusable across involvement, and later projects/publications.",
+      "description": "A public artifact proving or showing a piece of work. Reusable across involvement, investment and project records.",
       "required": ["url"],
       "properties": {
         "url": {
@@ -1022,7 +1022,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "What this link points to.",
+          "description": "What this link points to. Open set: consumers show an unknown kind as a plain link.",
           "knownValues": [
             "pull-request",
             "issue",
@@ -1031,7 +1031,9 @@
             "release",
             "talk",
             "video",
+            "image",
             "slides",
+            "document",
             "article",
             "thread",
             "dataset",
@@ -1044,6 +1046,96 @@
           "maxGraphemes": 200,
           "maxLength": 2000,
           "description": "Optional human-readable label (e.g. 'Merged PR #1234: keep-alive support')."
+        }
+      }
+    },
+
+    "aspectRatio": {
+      "type": "object",
+      "description": "Aspect ratio of a piece of media as width:height. May be approximate and need not match absolute dimensions in any unit. Same shape as app.bsky.embed.defs#aspectRatio so apps can reuse their layout code.",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "mediaImage": {
+      "type": "object",
+      "description": "An image stored as a blob in the record owner's repository. A member of the open media union on record types that carry a media array.",
+      "required": ["image", "alt"],
+      "properties": {
+        "image": {
+          "type": "blob",
+          "accept": ["image/*"],
+          "description": "The image. No size cap in the lexicon: the repository's blob limit applies, and the blob reference carries size and mimeType so a consumer can decide what to fetch. Consumers check mimeType before rendering and treat the blob as untrusted content. Apps resize for display."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxGraphemes": 2000,
+          "maxLength": 20000,
+          "description": "Text alternative that describes the image for people who cannot see it. Required: screen readers and text-only consumers show it in place of the image."
+        },
+        "caption": {
+          "type": "string",
+          "maxGraphemes": 500,
+          "maxLength": 5000,
+          "description": "Visible text shown with the image, such as a title or a year. Not a substitute for alt."
+        },
+        "aspectRatio": {
+          "type": "ref",
+          "ref": "#aspectRatio",
+          "description": "Aspect ratio of the image, so consumers can reserve layout space before the blob loads."
+        }
+      }
+    },
+    "mediaVideo": {
+      "type": "object",
+      "description": "A video stored as a blob in the record owner's repository. A member of the open media union on record types that carry a media array.",
+      "required": ["video", "alt"],
+      "properties": {
+        "video": {
+          "type": "blob",
+          "accept": ["video/*"],
+          "description": "The video. No size cap in the lexicon: the repository's blob limit applies, and the blob reference carries size and mimeType so a consumer can decide what to fetch. Consumers check mimeType before rendering and treat the blob as untrusted content. Apps transcode for playback, or show a link until they can."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxGraphemes": 2000,
+          "maxLength": 20000,
+          "description": "Text alternative that describes the video for people who cannot see or hear it. Required: screen readers and text-only consumers show it in place of the video."
+        },
+        "caption": {
+          "type": "string",
+          "maxGraphemes": 500,
+          "maxLength": 5000,
+          "description": "Visible text shown with the video, such as a title or a year. Not a substitute for alt."
+        }
+      }
+    },
+    "mediaDocument": {
+      "type": "object",
+      "description": "A PDF document stored as a blob in the record owner's repository, for example slides or a brochure. A member of the open media union on record types that carry a media array.",
+      "required": ["document", "alt"],
+      "properties": {
+        "document": {
+          "type": "blob",
+          "accept": ["application/pdf"],
+          "description": "The document. No size cap in the lexicon: the repository's blob limit applies, and the blob reference carries size and mimeType so a consumer can decide what to fetch. Consumers check mimeType before rendering and treat the blob as untrusted content. Apps render a preview, or show a link until they can."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxGraphemes": 2000,
+          "maxLength": 20000,
+          "description": "Text alternative that describes the document for people who cannot open it. Required: screen readers and text-only consumers show it in place of the document."
+        },
+        "caption": {
+          "type": "string",
+          "maxGraphemes": 500,
+          "maxLength": 5000,
+          "description": "Visible text shown with the document, such as a title or a year. Not a substitute for alt."
         }
       }
     },

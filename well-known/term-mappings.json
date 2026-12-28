@@ -195,6 +195,12 @@
     },
     {
       "lexicon": "id.sifa.profile.presentation",
+      "field": "media",
+      "match": "closeMatch",
+      "terms": ["schema:associatedMedia"]
+    },
+    {
+      "lexicon": "id.sifa.profile.presentation",
       "field": "title",
       "match": "exactMatch",
       "terms": ["dcterms:title", "schema:name"]
@@ -234,6 +240,12 @@
       "field": "eventName",
       "match": "closeMatch",
       "terms": ["schema:superEvent", "bibo:Conference"]
+    },
+    {
+      "lexicon": "id.sifa.profile.presentationDelivery",
+      "field": "media",
+      "match": "closeMatch",
+      "terms": ["schema:associatedMedia"]
     },
     {
       "lexicon": "id.sifa.profile.presentationDelivery",
@@ -278,6 +290,12 @@
       "field": "events",
       "match": "relatedMatch",
       "terms": ["schema:organizer"]
+    },
+    {
+      "lexicon": "id.sifa.profile.project",
+      "field": "media",
+      "match": "closeMatch",
+      "terms": ["schema:associatedMedia"]
     },
     {
       "lexicon": "id.sifa.profile.publication",
@@ -417,6 +435,12 @@
       "lexicon": "id.sifa.profile.volunteering",
       "match": "closeMatch",
       "terms": ["org:Membership", "schema:OrganizationRole"]
+    },
+    {
+      "lexicon": "id.sifa.project.self",
+      "field": "media",
+      "match": "closeMatch",
+      "terms": ["schema:associatedMedia"]
     }
   ],
   "unmapped": [

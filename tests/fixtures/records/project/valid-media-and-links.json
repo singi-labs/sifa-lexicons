@@ -1,0 +1,54 @@
+{
+  "$type": "id.sifa.profile.project",
+  "name": "Pavilion for the garden festival",
+  "media": [
+    {
+      "$type": "id.sifa.defs#mediaImage",
+      "image": {
+        "$type": "blob",
+        "ref": { "$link": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku" },
+        "mimeType": "image/jpeg",
+        "size": 4096
+      },
+      "alt": "Timber pavilion at dusk, lit from inside",
+      "caption": "Main hall, 2026",
+      "aspectRatio": { "width": 3, "height": 2 }
+    },
+    {
+      "$type": "id.sifa.defs#mediaVideo",
+      "video": {
+        "$type": "blob",
+        "ref": { "$link": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku" },
+        "mimeType": "video/mp4",
+        "size": 4096
+      },
+      "alt": "Walkthrough of the pavilion interior"
+    },
+    {
+      "$type": "id.sifa.defs#mediaDocument",
+      "document": {
+        "$type": "blob",
+        "ref": { "$link": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku" },
+        "mimeType": "application/pdf",
+        "size": 4096
+      },
+      "alt": "Competition entry booklet, 24 pages",
+      "caption": "Booklet"
+    },
+    {
+      "$type": "com.example.media#model3d",
+      "model": {
+        "$type": "blob",
+        "ref": { "$link": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku" },
+        "mimeType": "application/pdf",
+        "size": 4096
+      },
+      "alt": "Interactive model"
+    }
+  ],
+  "links": [
+    { "url": "https://example.com/pavilion/hero.jpg", "kind": "image", "label": "Hero photo" },
+    { "url": "https://example.com/pavilion/brochure.pdf", "kind": "document" }
+  ],
+  "createdAt": "2026-12-28T10:00:00.000Z"
+}

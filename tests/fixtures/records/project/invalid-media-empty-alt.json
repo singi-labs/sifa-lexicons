@@ -1,0 +1,17 @@
+{
+  "$type": "id.sifa.profile.project",
+  "name": "Pavilion",
+  "media": [
+    {
+      "$type": "id.sifa.defs#mediaVideo",
+      "video": {
+        "$type": "blob",
+        "ref": { "$link": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku" },
+        "mimeType": "video/mp4",
+        "size": 4096
+      },
+      "alt": ""
+    }
+  ],
+  "createdAt": "2026-12-28T10:00:00.000Z"
+}

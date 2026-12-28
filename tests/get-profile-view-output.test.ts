@@ -22,8 +22,35 @@ const member = {
   role: 'Maintainer',
 };
 
+const mediaImage = {
+  $type: 'id.sifa.getProfileView#mediaImageView',
+  thumbUrl: 'https://sifa.id/api/blob/did:plc:tester/bafkreiimage?v=thumb',
+  largeUrl: 'https://sifa.id/api/blob/did:plc:tester/bafkreiimage?v=large',
+  alt: 'Timber pavilion at dusk',
+  caption: 'Main hall, 2026',
+  aspectRatio: { width: 3, height: 2 },
+  mimeType: 'image/jpeg',
+  size: 418_000,
+};
+const mediaVideo = {
+  $type: 'id.sifa.getProfileView#mediaVideoView',
+  url: 'https://sifa.id/api/blob/did:plc:tester/bafkreivideo?v=video',
+  alt: 'Walkthrough of the pavilion',
+  mimeType: 'video/mp4',
+  size: 48_000_000,
+  playable: true,
+};
+const mediaDocument = {
+  $type: 'id.sifa.getProfileView#mediaDocumentView',
+  url: 'https://sifa.id/api/blob/did:plc:tester/bafkreidoc?v=document',
+  alt: 'Slides, 24 pages',
+  mimeType: 'application/pdf',
+  size: 2_100_000,
+};
+
 const delivery = {
   rkey: 'd1',
+  media: [{ ...mediaVideo, playable: false }],
   eventName: 'AtmosphereConf',
   location: 'Vancouver, Canada',
   locationCountry: 'Canada',
@@ -70,6 +97,11 @@ function view(): Record<string, unknown> {
         name: 'Sifa',
         members: [member],
         sameAs: 'at://did:plc:other/id.sifa.profile.project/p9',
+        links: [
+          { url: 'https://example.com/hero.jpg', kind: 'image', verified: false },
+          { url: 'https://example.com/brochure.pdf', kind: 'document', label: 'Brochure' },
+        ],
+        media: [mediaImage, mediaVideo, mediaDocument],
       },
     ],
     presentations: [
@@ -77,6 +109,7 @@ function view(): Record<string, unknown> {
         rkey: 't1',
         title: 'A talk',
         coverImageUrl: 'https://cdn.example.com/cover.jpg',
+        media: [mediaDocument, mediaImage],
         deliveries: [delivery],
       },
     ],
@@ -123,6 +156,26 @@ describe('getProfileView output: fields sifa-api emits', () => {
       'no',
     ],
     ['honor links item without a url', ['honors', 0, 'links'], [{ label: 'x' }]],
+    ['media item without $type', ['projects', 0, 'media', 0], { ...mediaImage, $type: undefined }],
+    [
+      'media item with a fragment-only $type',
+      ['projects', 0, 'media', 0],
+      { ...mediaImage, $type: '#mediaImageView' },
+    ],
+    [
+      'media image with a relative thumbUrl',
+      ['projects', 0, 'media', 0, 'thumbUrl'],
+      '/api/blob/x/y?v=thumb',
+    ],
+    ['media image without alt', ['projects', 0, 'media', 0], { ...mediaImage, alt: undefined }],
+    ['media image size not an integer', ['projects', 0, 'media', 0, 'size'], 10.5],
+    [
+      'media video without playable',
+      ['projects', 0, 'media', 1],
+      { ...mediaVideo, playable: undefined },
+    ],
+    ['media document url not a URI', ['projects', 0, 'media', 2, 'url'], 'nope'],
+    ['project links item without a url', ['projects', 0, 'links'], [{ kind: 'image' }]],
     ['honor kind not a string', ['honors', 0, 'kind'], 1],
     ['honorificPrefix not a string', ['honorificPrefix'], 1],
     ['showHonorifics not a boolean', ['showHonorifics'], 'no'],

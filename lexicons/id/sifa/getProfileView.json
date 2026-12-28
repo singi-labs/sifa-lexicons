@@ -776,6 +776,22 @@
             "ref": "#projectEventView"
           },
           "description": "Events this project organized or hosted (from the record's events field), with display fields resolved from the referenced event records."
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "ref",
+            "ref": "#involvementLinkView"
+          },
+          "description": "Public artifacts hosted outside the repository (from the record's links field), with the same host verification as involvement links."
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "union",
+            "refs": ["#mediaImageView", "#mediaVideoView", "#mediaDocumentView"]
+          },
+          "description": "Media from the record's media field, in record order; the first image is the featured image. Blob references are replaced by absolute AppView proxy URLs. Items whose $type the AppView does not know, or that it cannot render, are omitted here but stay on the record. Each item carries its view $type (for example id.sifa.getProfileView#mediaImageView)."
         }
       }
     },
@@ -991,7 +1007,7 @@
     },
     "involvementLinkView": {
       "type": "object",
-      "description": "A proof link on an involvement.",
+      "description": "A proof link on an involvement or a project: an id.sifa.defs#artifactLink plus host verification.",
       "required": ["url"],
       "properties": {
         "url": {
@@ -1257,6 +1273,14 @@
           "format": "at-uri",
           "description": "AT-URI of a linked write-up record."
         },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "union",
+            "refs": ["#mediaImageView", "#mediaVideoView", "#mediaDocumentView"]
+          },
+          "description": "Media for the content of the talk from the record's media field (typically slides and images), in record order. coverImageUrl stays the hero image and is not part of media. Blob references are replaced by absolute AppView proxy URLs. Items whose $type the AppView does not know, or that it cannot render, are omitted here but stay on the record. Each item carries its view $type (for example id.sifa.getProfileView#mediaImageView)."
+        },
         "deliveries": {
           "type": "array",
           "description": "Deliveries of this presentation.",
@@ -1365,6 +1389,14 @@
             "type": "ref",
             "ref": "#coSpeakerView"
           }
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "union",
+            "refs": ["#mediaImageView", "#mediaVideoView", "#mediaDocumentView"]
+          },
+          "description": "Media from this occasion from the record's media field (typically the recording and photos), in record order. Blob references are replaced by absolute AppView proxy URLs. Items whose $type the AppView does not know, or that it cannot render, are omitted here but stay on the record. Each item carries its view $type (for example id.sifa.getProfileView#mediaImageView)."
         }
       }
     },
@@ -1410,6 +1442,104 @@
         "confirmedStale": {
           "type": "boolean",
           "description": "Whether the delivery changed materially after the co-speaker confirmed it."
+        }
+      }
+    },
+    "mediaImageView": {
+      "type": "object",
+      "description": "An image from a record's media array, emitted with $type id.sifa.getProfileView#mediaImageView. thumbUrl and largeUrl are renditions re-encoded by the AppView's blob proxy, never the original bytes; mimeType and size describe the original blob. Images the AppView cannot re-encode are omitted from the view.",
+      "required": ["thumbUrl", "largeUrl", "alt", "mimeType", "size"],
+      "properties": {
+        "thumbUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Absolute URL of a small rendition, for cards and grids."
+        },
+        "largeUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Absolute URL of a large rendition, for lightboxes and detail pages."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Text alternative from the record."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Visible caption from the record, when set."
+        },
+        "aspectRatio": {
+          "type": "ref",
+          "ref": "id.sifa.defs#aspectRatio",
+          "description": "Aspect ratio from the record, when set."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the original blob."
+        },
+        "size": {
+          "type": "integer",
+          "description": "Size of the original blob in bytes."
+        }
+      }
+    },
+    "mediaVideoView": {
+      "type": "object",
+      "description": "A video from a record's media array, emitted with $type id.sifa.getProfileView#mediaVideoView and served through the AppView's blob proxy.",
+      "required": ["url", "alt", "mimeType", "size", "playable"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Absolute URL the AppView serves the video from, with range requests supported."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Text alternative from the record."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Visible caption from the record, when set."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the blob."
+        },
+        "size": {
+          "type": "integer",
+          "description": "Size of the blob in bytes."
+        },
+        "playable": {
+          "type": "boolean",
+          "description": "True when the AppView streams this video for a native player (a browser-playable container within the AppView's size limit). False means show a download link instead."
+        }
+      }
+    },
+    "mediaDocumentView": {
+      "type": "object",
+      "description": "A document (PDF) from a record's media array, emitted with $type id.sifa.getProfileView#mediaDocumentView and served inline through the AppView's blob proxy.",
+      "required": ["url", "alt", "mimeType", "size"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Absolute URL the AppView serves the document from."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Text alternative from the record."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Visible caption from the record, when set."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the blob."
+        },
+        "size": {
+          "type": "integer",
+          "description": "Size of the blob in bytes."
         }
       }
     },

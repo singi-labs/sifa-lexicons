@@ -297,8 +297,8 @@ describe('Position skills field', () => {
     expect(properties?.skills?.items?.ref).toBe('id.sifa.defs#skillRef');
   });
 
-  it('skills array has maxLength 50', () => {
-    expect(properties?.skills?.maxLength).toBe(50);
+  it('skills array has maxLength 500', () => {
+    expect(properties?.skills?.maxLength).toBe(500);
   });
 
   it('position without skills field is still valid (backward compatible)', () => {
@@ -599,12 +599,12 @@ describe('id.sifa.profile.self presentation overrides', () => {
       expect(required).not.toContain('avatar');
     });
 
-    it('matches app.bsky.actor.profile.avatar accept list (png, jpeg)', () => {
-      expect(properties?.avatar?.accept).toEqual(['image/png', 'image/jpeg']);
+    it('accepts any image type (#833)', () => {
+      expect(properties?.avatar?.accept).toEqual(['image/*']);
     });
 
-    it('matches app.bsky.actor.profile.avatar size limit (1MB)', () => {
-      expect(properties?.avatar?.maxSize).toBe(1000000);
+    it('sets no size cap (#833)', () => {
+      expect(properties?.avatar?.maxSize).toBeUndefined();
     });
   });
 
@@ -723,12 +723,12 @@ describe('id.sifa.profile.presentation coverImage field', () => {
     expect(required).not.toContain('coverImage');
   });
 
-  it('coverImage accepts png, jpeg, and webp', () => {
-    expect(properties?.coverImage?.accept).toEqual(['image/png', 'image/jpeg', 'image/webp']);
+  it('coverImage accepts any image type (#833)', () => {
+    expect(properties?.coverImage?.accept).toEqual(['image/*']);
   });
 
-  it('coverImage caps at 2MB', () => {
-    expect(properties?.coverImage?.maxSize).toBe(2000000);
+  it('coverImage sets no size cap (#833)', () => {
+    expect(properties?.coverImage?.maxSize).toBeUndefined();
   });
 
   it('coverImage has a description', () => {
@@ -830,9 +830,9 @@ describe('id.sifa.profile.involvement lexicon', () => {
     expect(properties?.endedAt?.description).toMatch(/YYYY-MM/);
   });
 
-  it('links is an optional array of id.sifa.defs#artifactLink with maxLength 50', () => {
+  it('links is an optional array of id.sifa.defs#artifactLink with maxLength 500', () => {
     expect(properties?.links?.type).toBe('array');
-    expect(properties?.links?.maxLength).toBe(50);
+    expect(properties?.links?.maxLength).toBe(500);
     expect(properties?.links?.items?.type).toBe('ref');
     expect(properties?.links?.items?.ref).toBe('id.sifa.defs#artifactLink');
     expect(required).not.toContain('links');
@@ -854,9 +854,9 @@ describe('id.sifa.profile.involvement lexicon', () => {
     expect(required).not.toContain('location');
   });
 
-  it('skills is an optional array of id.sifa.defs#skillRef with maxLength 50', () => {
+  it('skills is an optional array of id.sifa.defs#skillRef with maxLength 500', () => {
     expect(properties?.skills?.type).toBe('array');
-    expect(properties?.skills?.maxLength).toBe(50);
+    expect(properties?.skills?.maxLength).toBe(500);
     expect(properties?.skills?.items?.ref).toBe('id.sifa.defs#skillRef');
     expect(required).not.toContain('skills');
   });
@@ -1134,8 +1134,8 @@ describe('id.sifa.profile.involvement collaborators field', () => {
     expect(required).not.toContain('collaborators');
   });
 
-  it('collaborators caps at 50', () => {
-    expect(properties?.collaborators?.maxLength).toBe(50);
+  it('collaborators caps at 500', () => {
+    expect(properties?.collaborators?.maxLength).toBe(500);
   });
 
   it('collaborators description points at id.sifa.confirmation', () => {
@@ -1179,8 +1179,8 @@ describe('id.sifa.profile.project members field', () => {
     expect(required).not.toContain('members');
   });
 
-  it('members caps at 50', () => {
-    expect(properties?.members?.maxLength).toBe(50);
+  it('members caps at 500', () => {
+    expect(properties?.members?.maxLength).toBe(500);
   });
 
   // A named person's own profile must never render a record from someone
@@ -1499,7 +1499,7 @@ describe('id.sifa.profile.investment', () => {
   it('links reuse the shared artifactLink shape', () => {
     expect(properties?.links?.type).toBe('array');
     expect(properties?.links?.items?.ref).toBe('id.sifa.defs#artifactLink');
-    expect(properties?.links?.maxLength).toBe(50);
+    expect(properties?.links?.maxLength).toBe(500);
   });
 
   // Deploying capital does not demonstrate a skill. The advisory half of an
@@ -1637,12 +1637,12 @@ describe('profile.self namePronunciationAudio', () => {
     expect(prop).toBeDefined();
     expect(prop?.type).toBe('blob');
     expect(selfDoc?.doc.defs.main.record?.required ?? []).not.toContain('namePronunciationAudio');
-    expect(prop?.accept).toEqual(['audio/mp4', 'audio/webm', 'audio/mpeg', 'audio/ogg']);
+    expect(prop?.accept).toEqual(['audio/*']);
     expect(prop?.accept?.every((m) => m.startsWith('audio/'))).toBe(true);
   });
 
-  it('caps the blob size at 1 MiB', () => {
-    expect(prop?.maxSize).toBe(1048576);
+  it('sets no blob size cap (#833)', () => {
+    expect(prop?.maxSize).toBeUndefined();
   });
 });
 
@@ -1811,7 +1811,7 @@ describe('id.sifa.org.profile owner-editable page fields', () => {
   it('addresses is an optional array of #orgAddress refs', () => {
     const addresses = properties?.addresses;
     expect(addresses?.type).toBe('array');
-    expect(addresses?.maxLength).toBe(20);
+    expect(addresses?.maxLength).toBe(500);
     expect(addresses?.items?.type).toBe('ref');
     expect(addresses?.items?.ref).toBe('#orgAddress');
     expect(required).not.toContain('addresses');
@@ -1850,7 +1850,7 @@ describe('id.sifa.org.profile owner-editable page fields', () => {
   it('links is an optional array of #orgLink refs', () => {
     const links = properties?.links;
     expect(links?.type).toBe('array');
-    expect(links?.maxLength).toBe(20);
+    expect(links?.maxLength).toBe(500);
     expect(links?.items?.type).toBe('ref');
     expect(links?.items?.ref).toBe('#orgLink');
     expect(required).not.toContain('links');
@@ -1868,7 +1868,7 @@ describe('id.sifa.org.profile owner-editable page fields', () => {
   it('industries is an optional array reusing id.sifa.defs#industryDomain', () => {
     const industries = properties?.industries;
     expect(industries?.type).toBe('array');
-    expect(industries?.maxLength).toBe(10);
+    expect(industries?.maxLength).toBe(500);
     expect(industries?.items?.type).toBe('ref');
     expect(industries?.items?.ref).toBe('id.sifa.defs#industryDomain');
     expect(required).not.toContain('industries');
@@ -1885,7 +1885,7 @@ describe('id.sifa.org.profile owner-editable page fields', () => {
   it('aliases is an optional array of capped strings', () => {
     const aliases = properties?.aliases;
     expect(aliases?.type).toBe('array');
-    expect(aliases?.maxLength).toBe(20);
+    expect(aliases?.maxLength).toBe(500);
     expect(aliases?.items?.type).toBe('string');
     expect(aliases?.items?.maxGraphemes).toBe(200);
     expect(required).not.toContain('aliases');
@@ -2048,7 +2048,7 @@ describe('employment verification lexicons (sifa-workspace#620)', () => {
       expect(props?.entityRef?.format).toBe('uri');
       expect(props?.organization?.format).toBe('did');
       expect(props?.evidence?.type).toBe('array');
-      expect(props?.evidence?.maxLength).toBe(20);
+      expect(props?.evidence?.maxLength).toBe(500);
       expect(props?.evidence?.items?.ref).toBe('id.sifa.defs#externalRecordRef');
       expect(required).not.toContain('entityRef');
       expect(required).not.toContain('organization');

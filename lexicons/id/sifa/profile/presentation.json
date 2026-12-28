@@ -35,7 +35,7 @@
           },
           "intendedAudiences": {
             "type": "array",
-            "maxLength": 20,
+            "maxLength": 500,
             "items": {
               "type": "string",
               "maxGraphemes": 100,
@@ -46,7 +46,7 @@
           },
           "links": {
             "type": "array",
-            "maxLength": 20,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "id.sifa.defs#presentationLink"
@@ -74,9 +74,8 @@
           },
           "coverImage": {
             "type": "blob",
-            "accept": ["image/png", "image/jpeg", "image/webp"],
-            "maxSize": 2000000,
-            "description": "Optional cover image for the presentation. Rendered as the talk-page hero and OpenGraph image. Max 2 MB, PNG, JPEG, or WebP.",
+            "accept": ["image/*"],
+            "description": "Optional cover image for the presentation. Rendered as the talk-page hero and OpenGraph image. Any image type. No size cap in the lexicon: the repository's blob limit applies and the blob reference carries size and MIME type. Consumers check mimeType before rendering and treat the blob as untrusted content.",
             "x-skos:exactMatch": ["schema:image", "foaf:depiction"]
           },
           "isPrimary": {

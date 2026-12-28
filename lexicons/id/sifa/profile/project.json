@@ -73,7 +73,7 @@
           },
           "members": {
             "type": "array",
-            "maxLength": 50,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "id.sifa.defs#projectMemberRef"
@@ -82,7 +82,7 @@
           },
           "events": {
             "type": "array",
-            "maxLength": 200,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "#projectEvent"
@@ -105,7 +105,7 @@
               "ref": "id.sifa.defs#skillRef"
             },
             "description": "Skills used in this project. Each entry is a URI reference to an id.sifa.profile.skill record owned by the same DID.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "tools": {
             "type": "array",
@@ -114,7 +114,7 @@
               "ref": "id.sifa.defs#toolRef"
             },
             "description": "Tools used in this project. Each entry is a URI reference to a tool item record owned by the same DID. Consumers ignore entries that do not resolve.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "labels": {
             "type": "union",

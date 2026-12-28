@@ -1,7 +1,7 @@
 {
   "lexicon": 1,
   "id": "id.sifa.profile.involvement",
-  "description": "Uncompensated involvement with an external project, community, event, or cause the user does not own or run \u2014 open-source, community, charity, or civic work. Distinct from paid roles (position), things you own (project), and paid employment.",
+  "description": "Uncompensated involvement with an external project, community, event, or cause the user does not own or run — open-source, community, charity, or civic work. Distinct from paid roles (position), things you own (project), and paid employment.",
   "defs": {
     "main": {
       "type": "record",
@@ -26,7 +26,7 @@
             "type": "string",
             "maxGraphemes": 256,
             "maxLength": 2560,
-            "description": "Name of the project, community, event, or cause (e.g. 'atproto', 'Linux kernel', 'PyCon NL'). Optional \u2014 a one-off contribution need not name an organization."
+            "description": "Name of the project, community, event, or cause (e.g. 'atproto', 'Linux kernel', 'PyCon NL'). Optional — a one-off contribution need not name an organization."
           },
           "upstreamDid": {
             "type": "string",
@@ -60,7 +60,7 @@
           },
           "collaborators": {
             "type": "array",
-            "maxLength": 50,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "id.sifa.defs#projectMemberRef"
@@ -74,7 +74,7 @@
           },
           "links": {
             "type": "array",
-            "maxLength": 50,
+            "maxLength": 500,
             "description": "Public artifacts proving the involvement (PRs, releases, talk recordings, published translations).",
             "items": {
               "type": "ref",
@@ -103,7 +103,7 @@
               "ref": "id.sifa.defs#skillRef"
             },
             "description": "Skills demonstrated by this involvement. Each entry is a URI reference to an id.sifa.profile.skill record owned by the same DID.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "tools": {
             "type": "array",
@@ -112,7 +112,7 @@
               "ref": "id.sifa.defs#toolRef"
             },
             "description": "Tools used in this involvement. Each entry is a URI reference to a tool item record owned by the same DID. Consumers ignore entries that do not resolve.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "labels": {
             "type": "union",

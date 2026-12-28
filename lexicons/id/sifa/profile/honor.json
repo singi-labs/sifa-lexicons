@@ -63,7 +63,7 @@
           },
           "links": {
             "type": "array",
-            "maxLength": 50,
+            "maxLength": 500,
             "description": "Public sources for the honor (announcements, articles, certificates, result lists).",
             "items": {
               "type": "ref",

@@ -158,17 +158,17 @@ describe.each(Object.keys(RECORD_FILES).filter((n) => n !== 'id.sifa.profile.hon
         uri: `at://did:plc:abc123/${collection}/3kabc${String(i).padStart(6, '0')}`,
       }));
 
-    it('accepts 50 tools and rejects 51', () => {
+    it('accepts 500 tools and rejects 501', () => {
       const tools = (n: number) => ({ ...base, tools: refs(n, 'com.example.tool') });
-      expect(() => lex.assertValidRecord(nsid, tools(50))).not.toThrow();
-      expect(() => lex.assertValidRecord(nsid, tools(51))).toThrow();
+      expect(() => lex.assertValidRecord(nsid, tools(500))).not.toThrow();
+      expect(() => lex.assertValidRecord(nsid, tools(501))).toThrow();
     });
 
     if (recordOf(nsid).properties?.skills) {
-      it('accepts 50 skills and rejects 51', () => {
+      it('accepts 500 skills and rejects 501', () => {
         const skills = (n: number) => ({ ...base, skills: refs(n, 'id.sifa.profile.skill') });
-        expect(() => lex.assertValidRecord(nsid, skills(50))).not.toThrow();
-        expect(() => lex.assertValidRecord(nsid, skills(51))).toThrow();
+        expect(() => lex.assertValidRecord(nsid, skills(500))).not.toThrow();
+        expect(() => lex.assertValidRecord(nsid, skills(501))).toThrow();
       });
     }
 
@@ -283,13 +283,13 @@ describe('id.sifa.profile.honor kind and links fields', () => {
     expect(() => lex.assertValidRecord(nsid, { ...base, kind })).not.toThrow();
   });
 
-  it('accepts 50 links and rejects 51', () => {
+  it('accepts 500 links and rejects 501', () => {
     const links = (n: number) => ({
       ...base,
       links: Array.from({ length: n }, (_, i) => ({ url: `https://example.com/source/${i}` })),
     });
-    expect(() => lex.assertValidRecord(nsid, links(50))).not.toThrow();
-    expect(() => lex.assertValidRecord(nsid, links(51))).toThrow();
+    expect(() => lex.assertValidRecord(nsid, links(500))).not.toThrow();
+    expect(() => lex.assertValidRecord(nsid, links(501))).toThrow();
   });
 });
 

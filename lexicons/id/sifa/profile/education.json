@@ -95,7 +95,7 @@
               "ref": "id.sifa.defs#skillRef"
             },
             "description": "Skills gained or used in this education. Each entry is a URI reference to an id.sifa.profile.skill record owned by the same DID.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "tools": {
             "type": "array",
@@ -104,7 +104,7 @@
               "ref": "id.sifa.defs#toolRef"
             },
             "description": "Tools used in this education. Each entry is a URI reference to a tool item record owned by the same DID. Consumers ignore entries that do not resolve.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "labels": {
             "type": "union",

@@ -19,7 +19,7 @@
           "origins": {
             "type": "array",
             "description": "How the connection originated. Each side can independently set their own origins.",
-            "maxLength": 5,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "#origin"
@@ -35,7 +35,7 @@
     },
     "origin": {
       "type": "object",
-      "description": "Describes how a connection originated \u2014 a shared project, event, or common interest.",
+      "description": "Describes how a connection originated — a shared project, event, or common interest.",
       "required": ["type", "name"],
       "properties": {
         "type": {

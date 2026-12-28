@@ -2471,3 +2471,84 @@ describe('Media on project and presentation records (sifa-workspace#832)', () =>
     expect(presentation?.media?.description).toContain('coverImage');
   });
 });
+
+describe('getProfileView media views (sifa-workspace#832)', () => {
+  const doc = JSON.parse(
+    readFileSync(join(LEXICONS_DIR, 'getProfileView.json'), 'utf-8'),
+  ) as LexiconDoc;
+  const MEDIA_VIEW_REFS = ['#mediaImageView', '#mediaVideoView', '#mediaDocumentView'];
+
+  it.each([
+    ['mediaImageView', ['thumbUrl', 'largeUrl', 'alt', 'mimeType', 'size']],
+    ['mediaVideoView', ['url', 'alt', 'mimeType', 'size', 'playable']],
+    ['mediaDocumentView', ['url', 'alt', 'mimeType', 'size']],
+  ])('%s is an object view requiring %j', (name, required) => {
+    const def = doc.defs[name];
+    expect(def?.type).toBe('object');
+    expect(def?.required).toEqual(required);
+    expect(def?.properties?.caption?.type).toBe('string');
+    expect(def?.properties?.size?.type).toBe('integer');
+    for (const prop of Object.values(def?.properties ?? {})) {
+      expect(prop.description).toBeTruthy();
+    }
+  });
+
+  it('image view URLs are renditions, not the original blob', () => {
+    const props = doc.defs.mediaImageView?.properties;
+    expect(props?.thumbUrl?.format).toBe('uri');
+    expect(props?.largeUrl?.format).toBe('uri');
+    expect(props?.aspectRatio?.ref).toBe('id.sifa.defs#aspectRatio');
+    expect(doc.defs.mediaImageView?.description).toMatch(/original/i);
+  });
+
+  it('video view says when the AppView streams it for a native player', () => {
+    const props = doc.defs.mediaVideoView?.properties;
+    expect(props?.playable?.type).toBe('boolean');
+    expect(props?.url?.format).toBe('uri');
+  });
+
+  it.each(['projectView', 'presentationView', 'presentationDeliveryView'])(
+    '%s carries media as an open union of the three media views',
+    (view) => {
+      const media = doc.defs[view]?.properties?.media;
+      expect(media?.type).toBe('array');
+      expect(media?.items?.type).toBe('union');
+      expect(media?.items?.refs).toEqual(MEDIA_VIEW_REFS);
+      expect((media?.items as { closed?: boolean } | undefined)?.closed).toBeUndefined();
+      expect(media?.description).toMatch(/absolute/i);
+      expect(media?.description).toContain('id.sifa.getProfileView#mediaImageView');
+      expect(doc.defs[view]?.required).not.toContain('media');
+    },
+  );
+
+  it('only projectView names a featured image; talk views follow their record lexicons', () => {
+    expect(doc.defs.projectView?.properties?.media?.description).toMatch(/first image/i);
+    expect(doc.defs.presentationView?.properties?.media?.description).toContain('coverImageUrl');
+    expect(doc.defs.presentationView?.properties?.media?.description).not.toMatch(/featured/i);
+    expect(doc.defs.presentationDeliveryView?.properties?.media?.description).toMatch(/recording/i);
+    expect(doc.defs.presentationDeliveryView?.properties?.media?.description).not.toMatch(
+      /featured/i,
+    );
+  });
+
+  it.each(['mediaImageView', 'mediaVideoView', 'mediaDocumentView'])(
+    '%s states the $type it is emitted with',
+    (name) => {
+      expect(doc.defs[name]?.description).toContain(`id.sifa.getProfileView#${name}`);
+    },
+  );
+
+  it('image URLs are absolute and undecodable images are omitted', () => {
+    const props = doc.defs.mediaImageView?.properties;
+    expect(props?.thumbUrl?.description).toMatch(/absolute/i);
+    expect(props?.largeUrl?.description).toMatch(/absolute/i);
+    expect(doc.defs.mediaImageView?.description).toMatch(/cannot re-encode .* omitted/i);
+  });
+
+  it('projectView links reuse the involvement link view, so they carry host verification', () => {
+    const links = doc.defs.projectView?.properties?.links;
+    expect(links?.type).toBe('array');
+    expect(links?.items?.ref).toBe('#involvementLinkView');
+    expect(doc.defs.involvementLinkView?.description).toMatch(/project/i);
+  });
+});

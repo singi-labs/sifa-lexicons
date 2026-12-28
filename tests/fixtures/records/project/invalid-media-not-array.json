@@ -1,0 +1,15 @@
+{
+  "$type": "id.sifa.profile.project",
+  "name": "Pavilion",
+  "media": {
+    "$type": "id.sifa.defs#mediaImage",
+    "image": {
+      "$type": "blob",
+      "ref": { "$link": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku" },
+      "mimeType": "image/jpeg",
+      "size": 4096
+    },
+    "alt": "Timber pavilion"
+  },
+  "createdAt": "2026-12-28T10:00:00.000Z"
+}

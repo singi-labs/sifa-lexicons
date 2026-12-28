@@ -53,6 +53,19 @@
             },
             "description": "Canonical links for this content, such as slides or a recording."
           },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "union",
+              "refs": [
+                "id.sifa.defs#mediaImage",
+                "id.sifa.defs#mediaVideo",
+                "id.sifa.defs#mediaDocument"
+              ]
+            },
+            "description": "Media for the content of this presentation, stored as blobs in the record owner's repository, in display order: typically the slides as an id.sifa.defs#mediaDocument, plus images. A recording of one occasion belongs on that id.sifa.profile.presentationDelivery. coverImage stays the talk-page hero and OpenGraph image and is not part of media. The union is open: consumers ignore items whose $type they do not recognize, and an app that updates this record reads it first and carries over media it did not write or does not recognize. No count cap in the lexicon; apps set their own upload and display limits.",
+            "x-skos:closeMatch": ["schema:associatedMedia"]
+          },
           "writeupRef": {
             "type": "ref",
             "ref": "id.sifa.defs#externalRecordRef",

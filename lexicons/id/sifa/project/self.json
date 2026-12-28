@@ -29,6 +29,27 @@
             "format": "uri",
             "description": "Primary URL of the project (website, repository, etc.)."
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "ref",
+              "ref": "id.sifa.defs#artifactLink"
+            },
+            "description": "Public artifacts for this project hosted outside the repository: a repository, a demo, an article, or media on another site (kind image, video or document). Media stored as blobs goes in media instead. No count cap in the lexicon; apps decide how many to show."
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "union",
+              "refs": [
+                "id.sifa.defs#mediaImage",
+                "id.sifa.defs#mediaVideo",
+                "id.sifa.defs#mediaDocument"
+              ]
+            },
+            "description": "Images, videos and documents for this project, stored as blobs in the record owner's repository, in display order. The first id.sifa.defs#mediaImage is the featured image; there is no separate field for it. The union is open: consumers ignore items whose $type they do not recognize, and an app that updates this record reads it first and carries over media it did not write or does not recognize. No count cap in the lexicon; apps set their own upload and display limits. Media hosted elsewhere goes in links.",
+            "x-skos:closeMatch": ["schema:associatedMedia"]
+          },
           "avatar": {
             "type": "blob",
             "accept": ["image/png", "image/jpeg"],

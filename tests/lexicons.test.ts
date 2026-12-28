@@ -2300,3 +2300,151 @@ describe('Meetings can name the event they happened at', () => {
     expect((props?.meetingToken as { maxLength?: number } | undefined)?.maxLength).toBe(512);
   });
 });
+
+describe('Media on project and presentation records (sifa-workspace#832)', () => {
+  const defsDoc = JSON.parse(readFileSync(join(LEXICONS_DIR, 'defs.json'), 'utf-8')) as LexiconDoc;
+  const MEDIA_REFS = [
+    'id.sifa.defs#mediaImage',
+    'id.sifa.defs#mediaVideo',
+    'id.sifa.defs#mediaDocument',
+  ];
+  const MEDIA_RECORDS = [
+    'id.sifa.profile.project',
+    'id.sifa.project.self',
+    'id.sifa.profile.presentation',
+    'id.sifa.profile.presentationDelivery',
+  ];
+  const LINKS_RECORDS = ['id.sifa.profile.project', 'id.sifa.project.self'];
+
+  function recordProps(id: string) {
+    return recordLexicons.find((l) => l.doc.id === id)?.doc.defs.main.record?.properties;
+  }
+
+  describe('id.sifa.defs media item defs', () => {
+    it.each([
+      ['mediaImage', 'image', ['image/*']],
+      ['mediaVideo', 'video', ['video/*']],
+      ['mediaDocument', 'document', ['application/pdf']],
+    ])(
+      '%s is an object with a %s blob, required alt and optional caption',
+      (name, blobField, accept) => {
+        const def = defsDoc.defs[name];
+        expect(def?.type).toBe('object');
+        expect(def?.required).toEqual([blobField, 'alt']);
+        expect(def?.properties?.[blobField]?.type).toBe('blob');
+        expect(def?.properties?.[blobField]?.accept).toEqual(accept);
+        expect(def?.properties?.alt?.type).toBe('string');
+        expect(def?.properties?.alt?.minLength).toBe(1);
+        expect(def?.properties?.alt?.maxGraphemes).toBe(2000);
+        expect(def?.properties?.alt?.maxLength).toBe(20000);
+        expect(def?.properties?.caption?.type).toBe('string');
+        expect(def?.properties?.caption?.maxGraphemes).toBe(500);
+        expect(def?.properties?.caption?.maxLength).toBe(5000);
+        for (const prop of Object.values(def?.properties ?? {})) {
+          expect(prop.description).toBeTruthy();
+        }
+      },
+    );
+
+    // Lexicons constrain meaning, not amounts: the PDS blob limit bounds size.
+    it.each([
+      ['mediaImage', 'image'],
+      ['mediaVideo', 'video'],
+      ['mediaDocument', 'document'],
+    ])('%s blob has no maxSize', (name, blobField) => {
+      expect(defsDoc.defs[name]?.properties?.[blobField]?.maxSize).toBeUndefined();
+    });
+
+    it('only mediaImage carries an aspectRatio, as a ref to #aspectRatio', () => {
+      expect(defsDoc.defs.mediaImage?.properties?.aspectRatio?.type).toBe('ref');
+      expect(defsDoc.defs.mediaImage?.properties?.aspectRatio?.ref).toBe('#aspectRatio');
+      expect(defsDoc.defs.mediaVideo?.properties?.aspectRatio).toBeUndefined();
+      expect(defsDoc.defs.mediaDocument?.properties?.aspectRatio).toBeUndefined();
+    });
+
+    it('aspectRatio has the app.bsky.embed.defs#aspectRatio shape', () => {
+      const def = defsDoc.defs.aspectRatio;
+      expect(def?.type).toBe('object');
+      expect(def?.required).toEqual(['width', 'height']);
+      expect(def?.properties?.width).toEqual({ type: 'integer', minimum: 1 });
+      expect(def?.properties?.height).toEqual({ type: 'integer', minimum: 1 });
+    });
+  });
+
+  describe('artifactLink kinds for externally hosted media', () => {
+    const kinds = defsDoc.defs.artifactLink?.properties?.kind?.knownValues ?? [];
+
+    it('adds image and document next to the existing video and slides kinds', () => {
+      expect(kinds).toEqual(expect.arrayContaining(['image', 'document', 'video', 'slides']));
+    });
+
+    it('keeps every previously published kind', () => {
+      expect(kinds).toEqual(
+        expect.arrayContaining([
+          'pull-request',
+          'issue',
+          'commit',
+          'review',
+          'release',
+          'talk',
+          'video',
+          'slides',
+          'article',
+          'thread',
+          'dataset',
+          'edit',
+          'other',
+        ]),
+      );
+    });
+  });
+
+  describe.each(MEDIA_RECORDS)('%s media field', (id) => {
+    const media = recordProps(id)?.media;
+
+    it('is an optional array of the open media union', () => {
+      expect(media?.type).toBe('array');
+      expect(media?.items?.type).toBe('union');
+      expect(media?.items?.refs).toEqual(MEDIA_REFS);
+      expect((media?.items as { closed?: boolean } | undefined)?.closed).toBeUndefined();
+      expect(
+        recordLexicons.find((l) => l.doc.id === id)?.doc.defs.main.record?.required,
+      ).not.toContain('media');
+    });
+
+    it('has no maxLength (apps set their own limits)', () => {
+      expect(media?.maxLength).toBeUndefined();
+    });
+
+    it('description states the open-union and read-modify-write semantics', () => {
+      expect(media?.description).toContain('$type');
+      expect(media?.description).toContain('reads it first');
+    });
+  });
+
+  describe.each(LINKS_RECORDS)('%s links field', (id) => {
+    const links = recordProps(id)?.links;
+
+    it('is an optional array of id.sifa.defs#artifactLink without maxLength', () => {
+      expect(links?.type).toBe('array');
+      expect(links?.items?.type).toBe('ref');
+      expect(links?.items?.ref).toBe('id.sifa.defs#artifactLink');
+      expect(links?.maxLength).toBeUndefined();
+    });
+  });
+
+  it('the first mediaImage is the featured image on project records', () => {
+    for (const id of LINKS_RECORDS) {
+      expect(recordProps(id)?.media?.description).toContain('featured image');
+    }
+  });
+
+  it('presentation records keep presentationLink links and coverImage unchanged', () => {
+    const presentation = recordProps('id.sifa.profile.presentation');
+    const delivery = recordProps('id.sifa.profile.presentationDelivery');
+    expect(presentation?.links?.items?.ref).toBe('id.sifa.defs#presentationLink');
+    expect(delivery?.links?.items?.ref).toBe('id.sifa.defs#presentationLink');
+    expect(presentation?.coverImage?.type).toBe('blob');
+    expect(presentation?.media?.description).toContain('coverImage');
+  });
+});

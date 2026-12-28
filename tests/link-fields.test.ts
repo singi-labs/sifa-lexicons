@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Lexicons, type LexiconDoc } from '@atproto/lexicon';
+import { Lexicons, jsonToLex, type LexiconDoc } from '@atproto/lexicon';
 
 const ROOT = join(import.meta.dirname, '..');
 const FIXTURES_DIR = join(import.meta.dirname, 'fixtures', 'records');
@@ -135,8 +135,9 @@ describe.each(Object.keys(RECORD_FILES).filter((n) => n !== 'id.sifa.profile.hon
   (nsid) => {
     const dir = join(FIXTURES_DIR, nsid.split('.').pop()!);
     const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    // jsonToLex turns `{ "$type": "blob", ... }` into the BlobRef the validator expects.
     const load = (f: string): Record<string, unknown> =>
-      JSON.parse(readFileSync(join(dir, f), 'utf-8')) as Record<string, unknown>;
+      jsonToLex(JSON.parse(readFileSync(join(dir, f), 'utf-8'))) as Record<string, unknown>;
 
     it('has valid and invalid fixtures', () => {
       expect(files.some((f) => f.startsWith('valid-'))).toBe(true);
@@ -291,3 +292,96 @@ describe('id.sifa.profile.honor kind and links fields', () => {
     expect(() => lex.assertValidRecord(nsid, links(51))).toThrow();
   });
 });
+
+// Media items validated through the real lexicon validator, on every record
+// type that carries the array (sifa-workspace#832). File fixtures cover
+// profile.project above; this covers the other three with the same cases.
+describe.each([
+  ['id.sifa.profile.project', { name: 'Pavilion' }],
+  ['id.sifa.project.self', { name: 'Pavilion' }],
+  ['id.sifa.profile.presentation', { title: 'Building with timber' }],
+  ['id.sifa.profile.presentationDelivery', { title: 'Building with timber' }],
+] as const)('%s media validation', (nsid, fields) => {
+  const blob = (mimeType: string) =>
+    jsonToLex({
+      $type: 'blob',
+      ref: { $link: 'bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku' },
+      mimeType,
+      size: 4096,
+    });
+  const record = (media: unknown[]) => ({
+    $type: nsid,
+    ...fields,
+    media,
+    createdAt: '2026-12-28T10:00:00.000Z',
+  });
+  const image = {
+    $type: 'id.sifa.defs#mediaImage',
+    image: blob('image/jpeg'),
+    alt: 'Timber pavilion at dusk',
+    caption: 'Main hall, 2026',
+    aspectRatio: { width: 3, height: 2 },
+  };
+  const video = { $type: 'id.sifa.defs#mediaVideo', video: blob('video/mp4'), alt: 'Walkthrough' };
+  const document = {
+    $type: 'id.sifa.defs#mediaDocument',
+    document: blob('application/pdf'),
+    alt: 'Slides, 24 pages',
+  };
+
+  it('accepts an image, a video and a document item', () => {
+    expect(() => lex.assertValidRecord(nsid, record([image, video, document]))).not.toThrow();
+  });
+
+  it('accepts an empty media array and a record without media', () => {
+    expect(() => lex.assertValidRecord(nsid, record([]))).not.toThrow();
+    const { media: _media, ...withoutMedia } = record([]);
+    expect(() => lex.assertValidRecord(nsid, withoutMedia)).not.toThrow();
+  });
+
+  it('keeps the union open: an item with an unknown $type validates', () => {
+    const foreign = { $type: 'com.example.media#model3d', model: blob('model/gltf-binary') };
+    expect(() => lex.assertValidRecord(nsid, record([image, foreign]))).not.toThrow();
+  });
+
+  it('rejects an item without $type', () => {
+    const { $type: _type, ...untyped } = image;
+    expect(() => lex.assertValidRecord(nsid, record([untyped]))).toThrow();
+  });
+
+  it('rejects a missing or empty alt', () => {
+    const { alt: _alt, ...noAlt } = video;
+    expect(() => lex.assertValidRecord(nsid, record([noAlt]))).toThrow();
+    expect(() => lex.assertValidRecord(nsid, record([{ ...document, alt: '' }]))).toThrow();
+  });
+
+  it('rejects an aspect ratio with a zero side', () => {
+    const flat = { ...image, aspectRatio: { width: 0, height: 2 } };
+    expect(() => lex.assertValidRecord(nsid, record([flat]))).toThrow();
+  });
+});
+
+describe.each(['id.sifa.profile.project', 'id.sifa.project.self'])(
+  '%s links validation',
+  (nsid) => {
+    const record = (links: unknown[]) => ({
+      $type: nsid,
+      name: 'Pavilion',
+      links,
+      createdAt: '2026-12-28T10:00:00.000Z',
+    });
+
+    it('accepts artifact links with the new image and document kinds', () => {
+      const links = [
+        { url: 'https://example.com/pavilion/hero.jpg', kind: 'image', label: 'Hero photo' },
+        { url: 'https://example.com/pavilion/brochure.pdf', kind: 'document' },
+        { url: 'https://example.com/pavilion', kind: 'something-new' },
+      ];
+      expect(() => lex.assertValidRecord(nsid, record(links))).not.toThrow();
+    });
+
+    it('rejects a link without a url', () => {
+      expect(() => lex.assertValidRecord(nsid, record([{ kind: 'image' }]))).toThrow();
+    });
+  },
+);

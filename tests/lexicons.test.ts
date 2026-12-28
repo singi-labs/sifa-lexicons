@@ -2134,6 +2134,29 @@ describe('employment verification lexicons (sifa-workspace#620)', () => {
     });
   });
 
+  describe('id.sifa.authEndorse permission set', () => {
+    it('grants endorsements and confirmations and nothing else', () => {
+      const authEndorse = JSON.parse(
+        readFileSync(join(LEXICONS_DIR, 'authEndorse.json'), 'utf-8'),
+      ) as {
+        defs: { main: { type: string; title: string; permissions: unknown[] } };
+      };
+      expect(authEndorse.defs.main.type).toBe('permission-set');
+      expect(authEndorse.defs.main.title).toBe('Endorsements and confirmations');
+      expect(authEndorse.defs.main.permissions).toEqual([
+        {
+          type: 'permission',
+          resource: 'repo',
+          collection: [
+            'id.sifa.endorsement',
+            'id.sifa.endorsement.confirmation',
+            'id.sifa.confirmation',
+          ],
+        },
+      ]);
+    });
+  });
+
   describe('profile write semantics for third-party writers', () => {
     interface ProfileRecordDoc {
       description: string;

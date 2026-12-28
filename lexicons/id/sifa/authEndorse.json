@@ -1,0 +1,23 @@
+{
+  "lexicon": 1,
+  "id": "id.sifa.authEndorse",
+  "description": "OAuth permission set for endorsements and confirmations. Covers id.sifa.endorsement, id.sifa.endorsement.confirmation and id.sifa.confirmation, and nothing else.",
+  "defs": {
+    "main": {
+      "type": "permission-set",
+      "title": "Endorsements and confirmations",
+      "detail": "Endorse people, confirm endorsements you receive, and confirm records that name you.",
+      "permissions": [
+        {
+          "type": "permission",
+          "resource": "repo",
+          "collection": [
+            "id.sifa.endorsement",
+            "id.sifa.endorsement.confirmation",
+            "id.sifa.confirmation"
+          ]
+        }
+      ]
+    }
+  }
+}

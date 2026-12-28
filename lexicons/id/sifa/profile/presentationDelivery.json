@@ -95,7 +95,7 @@
           },
           "links": {
             "type": "array",
-            "maxLength": 20,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "id.sifa.defs#presentationLink"
@@ -122,7 +122,7 @@
           },
           "coSpeakers": {
             "type": "array",
-            "maxLength": 20,
+            "maxLength": 500,
             "items": {
               "type": "string",
               "format": "did"

@@ -74,7 +74,7 @@
           },
           "evidence": {
             "type": "array",
-            "maxLength": 20,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "id.sifa.defs#externalRecordRef"

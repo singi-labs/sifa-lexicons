@@ -52,9 +52,8 @@
           },
           "avatar": {
             "type": "blob",
-            "accept": ["image/png", "image/jpeg"],
-            "maxSize": 1000000,
-            "description": "Project avatar image. Max 1 MB, PNG or JPEG."
+            "accept": ["image/*"],
+            "description": "Project avatar image. Any image type. No size cap in the lexicon: the repository's blob limit applies and the blob reference carries size and MIME type. Consumers check mimeType before rendering and treat the blob as untrusted content."
           },
           "organization": {
             "type": "string",

@@ -78,7 +78,7 @@
             "type": "string",
             "maxGraphemes": 256,
             "maxLength": 2560,
-            "description": "Name of the party this role is held on behalf of, when the person represents someone else \u2014 most often a fund whose board seat this is. A disclosure, not a role type. Omit for independent seats."
+            "description": "Name of the party this role is held on behalf of, when the person represents someone else — most often a fund whose board seat this is. A disclosure, not a role type. Omit for independent seats."
           },
           "onBehalfOfDid": {
             "type": "string",
@@ -120,7 +120,7 @@
               "ref": "id.sifa.defs#skillRef"
             },
             "description": "Skills used in this position. Each entry is a URI reference to an id.sifa.profile.skill record owned by the same DID.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "tools": {
             "type": "array",
@@ -129,7 +129,7 @@
               "ref": "id.sifa.defs#toolRef"
             },
             "description": "Tools used in this role. Each entry is a URI reference to a tool item record owned by the same DID. Consumers ignore entries that do not resolve.",
-            "maxLength": 50
+            "maxLength": 500
           },
           "isPrimary": {
             "type": "boolean",

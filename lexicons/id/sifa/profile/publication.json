@@ -107,14 +107,17 @@
           },
           "relatedIdentifiers": {
             "type": "array",
-            "maxLength": 20,
-            "items": { "type": "ref", "ref": "id.sifa.defs#relatedIdentifier" },
+            "maxLength": 500,
+            "items": {
+              "type": "ref",
+              "ref": "id.sifa.defs#relatedIdentifier"
+            },
             "description": "Other versions or forms of this work, such as the published version of a preprint. A consumer can show linked versions as one publication.",
             "x-skos:closeMatch": ["dcterms:relation"]
           },
           "authors": {
             "type": "array",
-            "maxLength": 50,
+            "maxLength": 10000,
             "items": {
               "type": "ref",
               "ref": "#author"

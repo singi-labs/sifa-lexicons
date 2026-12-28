@@ -770,7 +770,7 @@
         },
         "events": {
           "type": "array",
-          "maxLength": 200,
+          "maxLength": 500,
           "items": {
             "type": "ref",
             "ref": "#projectEventView"

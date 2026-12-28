@@ -59,15 +59,13 @@
           },
           "namePronunciationAudio": {
             "type": "blob",
-            "accept": ["audio/mp4", "audio/webm", "audio/mpeg", "audio/ogg"],
-            "maxSize": 1048576,
-            "description": "Short audio clip (a few seconds) of the user saying their own name. Recorded in-app or uploaded. Complements the text respelling in namePronunciation."
+            "accept": ["audio/*"],
+            "description": "Short audio clip (a few seconds) of the user saying their own name. Recorded in-app or uploaded. Complements the text respelling in namePronunciation. Any audio type. No size cap in the lexicon: the repository's blob limit applies and the blob reference carries size and MIME type. Consumers check mimeType before playing and treat the blob as untrusted content."
           },
           "avatar": {
             "type": "blob",
-            "accept": ["image/png", "image/jpeg"],
-            "maxSize": 1000000,
-            "description": "Professional-context avatar image. Overrides app.bsky.actor.profile.avatar when present.",
+            "accept": ["image/*"],
+            "description": "Professional-context avatar image. Overrides app.bsky.actor.profile.avatar when present. Any image type. No size cap in the lexicon: the repository's blob limit applies and the blob reference carries size and MIME type. Consumers check mimeType before rendering and treat the blob as untrusted content.",
             "x-skos:exactMatch": ["schema:image", "foaf:depiction"]
           },
           "avatarSource": {
@@ -98,7 +96,7 @@
           },
           "industries": {
             "type": "array",
-            "maxLength": 10,
+            "maxLength": 500,
             "items": {
               "type": "ref",
               "ref": "id.sifa.defs#industryDomain"
@@ -132,7 +130,7 @@
           },
           "preferredWorkplace": {
             "type": "array",
-            "maxLength": 5,
+            "maxLength": 6,
             "items": {
               "type": "string",
               "knownValues": [
@@ -160,7 +158,7 @@
           },
           "langs": {
             "type": "array",
-            "maxLength": 3,
+            "maxLength": 500,
             "items": {
               "type": "string",
               "format": "language"

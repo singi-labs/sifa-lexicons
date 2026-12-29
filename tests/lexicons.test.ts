@@ -2565,6 +2565,8 @@ describe('getProfileView projectView labels (sifa-workspace#832, media blur)', (
     expect(doc.defs.projectView?.required).not.toContain('labels');
     expect(labels?.description).toMatch(/selfLabels/);
     expect(labels?.description).toMatch(/blur|hide/i);
+    // Public text describes the field, not Sifa's plans (engineering standard 17).
+    expect(labels?.description).not.toMatch(/first view|adopt|other record types/i);
   });
 
   it('bounds each value like selfLabels (128 bytes) and leaves the array uncapped per the #833 rule', () => {

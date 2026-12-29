@@ -799,7 +799,7 @@
             "type": "string",
             "maxLength": 128
           },
-          "description": "The record's self-label values (com.atproto.label.defs#selfLabels values, for example nudity, graphic-media or porn), as written (the source caps them at 10 values of 128 bytes), so consumers can blur or hide the project's media and text. Absent when the record carries none. projectView is the first view to expose them; other record types also carry selfLabels and can adopt the same shape."
+          "description": "The record's self-label values (com.atproto.label.defs#selfLabels values, for example nudity, graphic-media or porn), as written; the source caps them at 10 values of 128 bytes. Consumers blur or hide the project's media and text on them. Absent when the record carries none."
         }
       }
     },

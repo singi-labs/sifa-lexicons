@@ -792,6 +792,14 @@
             "refs": ["#mediaImageView", "#mediaVideoView", "#mediaDocumentView"]
           },
           "description": "Media from the record's media field, in record order; the first image is the featured image. Blob references are replaced by absolute AppView proxy URLs. Items whose $type the AppView does not know, or that it cannot render, are omitted here but stay on the record. Each item carries its view $type (for example id.sifa.getProfileView#mediaImageView)."
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "description": "The record's self-label values (com.atproto.label.defs#selfLabels values, for example nudity, graphic-media or porn), as written (the source caps them at 10 values of 128 bytes), so consumers can blur or hide the project's media and text. Absent when the record carries none. projectView is the first view to expose them; other record types also carry selfLabels and can adopt the same shape."
         }
       }
     },

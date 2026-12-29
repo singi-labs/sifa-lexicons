@@ -117,7 +117,7 @@
           },
           "authors": {
             "type": "array",
-            "maxLength": 10000,
+            "maxLength": 6000,
             "items": {
               "type": "ref",
               "ref": "#author"

@@ -106,11 +106,15 @@ describe('lexicon caps follow the #833 rule', () => {
     expect(methods?.node.maxLength).toBe(4);
   });
 
-  it('authors allows large research collaborations', () => {
+  it('caps authors at 6,000', () => {
+    // A heuristic, not a size bound: the largest known author list is 5,154
+    // (ATLAS and CMS, Higgs mass, 2015), and 6,000 authors fit the one-block
+    // record limit of about 1 MiB at realistic name lengths. The PDS enforces
+    // the bytes; a count cap cannot.
     const authors = arrays.find(
       (f) => f.id === 'id.sifa.profile.publication' && f.path.endsWith('authors'),
     );
-    expect(authors?.node.maxLength).toBe(10_000);
+    expect(authors?.node.maxLength).toBe(6_000);
   });
 
   it('project events and the profile view output share one cap', () => {

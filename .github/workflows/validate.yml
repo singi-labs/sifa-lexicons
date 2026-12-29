@@ -29,6 +29,9 @@ jobs:
       - name: Type Check
         run: npm run typecheck
 
+      - name: Test
+        run: npm test
+
       - name: Format Check
         run: npm run format:check
 

@@ -102,6 +102,7 @@ function view(): Record<string, unknown> {
           { url: 'https://example.com/brochure.pdf', kind: 'document', label: 'Brochure' },
         ],
         media: [mediaImage, mediaVideo, mediaDocument],
+        labels: ['nudity'],
       },
     ],
     presentations: [
@@ -176,6 +177,7 @@ describe('getProfileView output: fields sifa-api emits', () => {
     ],
     ['media document url not a URI', ['projects', 0, 'media', 2, 'url'], 'nope'],
     ['project links item without a url', ['projects', 0, 'links'], [{ kind: 'image' }]],
+    ['project labels not a string array', ['projects', 0, 'labels'], [{ val: 'nudity' }]],
     ['honor kind not a string', ['honors', 0, 'kind'], 1],
     ['honorificPrefix not a string', ['honorificPrefix'], 1],
     ['showHonorifics not a boolean', ['showHonorifics'], 'no'],

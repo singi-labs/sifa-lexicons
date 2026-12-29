@@ -2552,3 +2552,29 @@ describe('getProfileView media views (sifa-workspace#832)', () => {
     expect(doc.defs.involvementLinkView?.description).toMatch(/project/i);
   });
 });
+
+describe('getProfileView projectView labels (sifa-workspace#832, media blur)', () => {
+  const doc = JSON.parse(
+    readFileSync(join(LEXICONS_DIR, 'getProfileView.json'), 'utf-8'),
+  ) as LexiconDoc;
+
+  it('projectView carries the record self-label values as an optional string array', () => {
+    const labels = doc.defs.projectView?.properties?.labels;
+    expect(labels?.type).toBe('array');
+    expect(labels?.items?.type).toBe('string');
+    expect(doc.defs.projectView?.required).not.toContain('labels');
+    expect(labels?.description).toMatch(/selfLabels/);
+    expect(labels?.description).toMatch(/blur|hide/i);
+  });
+
+  it('bounds each value like selfLabels (128 bytes) and leaves the array uncapped per the #833 rule', () => {
+    const labels = doc.defs.projectView?.properties?.labels;
+    expect(labels?.maxLength).toBeUndefined();
+    expect(labels?.items?.maxLength).toBe(128);
+  });
+
+  it('talk views carry no labels (their records have no selfLabels field)', () => {
+    expect(doc.defs.presentationView?.properties?.labels).toBeUndefined();
+    expect(doc.defs.presentationDeliveryView?.properties?.labels).toBeUndefined();
+  });
+});
